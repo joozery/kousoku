@@ -19,9 +19,9 @@ import { NAV_ITEMS, CONTACT_INFO } from '@/lib/home-content';
 import { FacebookIcon, LineIcon, YoutubeIcon } from '@/components/home/brand-icons';
 
 const SOCIALS = [
-  { label: 'Facebook', icon: FacebookIcon, hover: 'hover:bg-[#1877F2]' },
-  { label: 'LINE', icon: LineIcon, hover: 'hover:bg-[#06C755]' },
-  { label: 'YouTube', icon: YoutubeIcon, hover: 'hover:bg-[#FF0000]' },
+  { label: 'Facebook', icon: FacebookIcon, hover: 'hover:text-[#1877F2]' },
+  { label: 'LINE', icon: LineIcon, hover: 'hover:text-[#06C755]' },
+  { label: 'YouTube', icon: YoutubeIcon, hover: 'hover:text-[#FF0000]' },
 ];
 
 export function SiteFooter() {
@@ -41,23 +41,8 @@ export function SiteFooter() {
 
   return (
     <footer
-      className="relative overflow-hidden bg-gradient-to-b from-[#0e275c] via-[#0a1e48] to-[#071638] text-blue-100 text-xs"
+      className="relative overflow-hidden bg-[#F9FAFD] text-[#555555] text-xs"
     >
-      {/* ── Top Laser Accent Line ── */}
-      <div className="relative h-[2px] w-full bg-blue-900/60">
-        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
-      </div>
-
-      {/* ── Subtle Background Blue Glow ── */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-24 right-1/4 h-80 w-80 rounded-full bg-blue-500/15 blur-[110px]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute bottom-0 left-10 h-72 w-72 rounded-full bg-blue-600/10 blur-[120px]"
-      />
-
       {/* ── Main Footer Body (Mobile Optimized Grid) ── */}
       <div className="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-10 py-8 sm:py-10 lg:py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-7 sm:gap-8 lg:gap-10">
         {/* ── Col 1: Brand & Slogan (Mobile: full width, Desktop: 4 cols) ── */}
@@ -65,32 +50,32 @@ export function SiteFooter() {
           <div>
             <Link
               href="/"
-              className="inline-flex items-center rounded-md bg-white px-3 py-1.5 shadow-sm border border-white/20 hover:opacity-95 transition-opacity"
+              className="inline-flex items-center hover:opacity-85 transition-opacity"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo/logokosoku.png"
                 alt="KOUSOKU (THAILAND) CO., LTD."
-                className="h-7.5 sm:h-8 w-auto object-contain"
+                className="h-16 sm:h-20 w-auto object-contain mix-blend-multiply"
               />
             </Link>
 
-            <p className="mt-3 text-sm sm:text-base font-bold text-white leading-snug">
+            <p className="mt-3 text-sm sm:text-base font-bold text-[#02204C] leading-snug">
               {t('taglinePrefix')}
-              <span className="text-amber-400">{t('taglineHighlight')}</span>
+              <span className="text-[#02204C]">{t('taglineHighlight')}</span>
             </p>
-            <p className="mt-1 text-[10px] sm:text-[10.5px] font-semibold tracking-wider text-blue-200/80 uppercase">
+            <p className="mt-1 text-[10px] sm:text-[10.5px] font-semibold tracking-wider text-[#555555] uppercase">
               {t('taglineSub')}
             </p>
 
-            <div className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] text-blue-200/90">
-              <Clock size={12} className="text-amber-400 shrink-0" />
+            <div className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] text-[#555555]">
+              <Clock size={12} className="text-[#02204C] shrink-0" />
               <span>{t('hours')}</span>
             </div>
           </div>
 
           <div>
-            <p className="text-[10px] font-bold tracking-widest text-blue-200/80 uppercase mb-2">
+            <p className="text-[10px] font-bold tracking-widest text-[#02204C] uppercase mb-2">
               {t('followUs')}
             </p>
             <div className="flex items-center gap-2">
@@ -99,9 +84,9 @@ export function SiteFooter() {
                   key={s.label}
                   href="#"
                   aria-label={s.label}
-                  className={`grid h-8 w-8 sm:h-7 sm:w-7 place-items-center rounded-md bg-white/10 text-blue-100 border border-white/10 transition-all duration-200 active:scale-95 hover:text-white ${s.hover}`}
+                  className={`grid h-8 w-8 place-items-center text-[#02204C] transition-all duration-200 active:scale-95 ${s.hover}`}
                 >
-                  <s.icon />
+                  <s.icon className="h-5 w-5" />
                 </a>
               ))}
             </div>
@@ -111,19 +96,19 @@ export function SiteFooter() {
         {/* ── Col 2: Navigation Menu (Mobile: 1 col, Desktop: 2 cols) ── */}
         <div className="col-span-1 lg:col-span-2">
           <div className="flex items-center gap-1.5 mb-2.5 sm:mb-3">
-            <span className="h-3 w-1 bg-amber-400" />
-            <p className="text-[11px] font-bold tracking-widest text-amber-400 uppercase">{t('mainMenu')}</p>
+            <span className="h-3 w-1 bg-[#02204C]" />
+            <p className="text-[11px] font-bold tracking-widest text-[#02204C] uppercase">{t('mainMenu')}</p>
           </div>
           <ul className="space-y-1.5 sm:space-y-1.5">
             {NAV_ITEMS.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="group inline-flex items-center gap-1 py-0.5 text-[12px] sm:text-[12.5px] text-blue-100/90 hover:text-white transition-colors"
+                  className="group inline-flex items-center gap-1 py-0.5 text-[12px] sm:text-[12.5px] text-[#555555] hover:text-[#02204C] transition-colors"
                 >
                   <ChevronRight
                     size={12}
-                    className="-ml-0.5 opacity-40 text-amber-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
+                    className="-ml-0.5 opacity-60 text-[#02204C] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
                   />
                   <span>{tNav(item.key)}</span>
                 </Link>
@@ -135,31 +120,31 @@ export function SiteFooter() {
         {/* ── Col 3: Contact Info (Mobile: 1 col, Desktop: 3 cols) ── */}
         <div className="col-span-1 lg:col-span-3">
           <div className="flex items-center gap-1.5 mb-2.5 sm:mb-3">
-            <span className="h-3 w-1 bg-amber-400" />
-            <p className="text-[11px] font-bold tracking-widest text-amber-400 uppercase">{t('contactHeading')}</p>
+            <span className="h-3 w-1 bg-[#02204C]" />
+            <p className="text-[11px] font-bold tracking-widest text-[#02204C] uppercase">{t('contactHeading')}</p>
           </div>
           <ul className="space-y-2.5 sm:space-y-3">
             <li className="flex items-start gap-2.5">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-white/10 text-amber-400 border border-white/10 mt-0.5">
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-white text-[#02204C] border border-[#E1E7F0] mt-0.5">
                 <MapPin size={13} />
               </span>
               <span className="min-w-0">
-                <span className="block text-[10px] font-semibold text-blue-200/80">{t('addressLabel')}</span>
-                <span className="block text-[11.5px] sm:text-[12px] text-blue-50 leading-snug">
+                <span className="block text-[10px] font-semibold text-[#02204C]">{t('addressLabel')}</span>
+                <span className="block text-[11.5px] sm:text-[12px] text-[#555555] leading-snug">
                   {CONTACT_INFO.address}
                 </span>
               </span>
             </li>
 
             <li className="flex items-start gap-2.5">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-white/10 text-amber-400 border border-white/10">
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-white text-[#02204C] border border-[#E1E7F0]">
                 <Phone size={13} />
               </span>
               <span className="min-w-0">
-                <span className="block text-[10px] font-semibold text-blue-200/80">{t('phoneLabel')}</span>
+                <span className="block text-[10px] font-semibold text-[#02204C]">{t('phoneLabel')}</span>
                 <a
                   href={CONTACT_INFO.phoneHref}
-                  className="block text-[11.5px] sm:text-[12px] text-blue-50 hover:text-amber-300 font-medium transition-colors"
+                  className="block text-[11.5px] sm:text-[12px] text-[#555555] hover:text-[#02204C] font-medium transition-colors"
                 >
                   {CONTACT_INFO.phone}
                 </a>
@@ -167,14 +152,14 @@ export function SiteFooter() {
             </li>
 
             <li className="flex items-start gap-2.5">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-white/10 text-amber-400 border border-white/10">
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-white text-[#02204C] border border-[#E1E7F0]">
                 <Mail size={13} />
               </span>
               <span className="min-w-0">
-                <span className="block text-[10px] font-semibold text-blue-200/80">{t('emailLabel')}</span>
+                <span className="block text-[10px] font-semibold text-[#02204C]">{t('emailLabel')}</span>
                 <a
                   href={`mailto:${CONTACT_INFO.email}`}
-                  className="block text-[11.5px] sm:text-[12px] text-blue-50 hover:text-amber-300 transition-colors"
+                  className="block text-[11.5px] sm:text-[12px] text-[#555555] hover:text-[#02204C] transition-colors"
                 >
                   {CONTACT_INFO.email}
                 </a>
@@ -185,18 +170,18 @@ export function SiteFooter() {
 
         {/* ── Col 4: LINE Smart Card (Mobile: full width, Desktop: 3 cols) ── */}
         <div className="sm:col-span-2 lg:col-span-3">
-          <div className="rounded-lg bg-white/[0.06] p-3.5 sm:p-4 border border-white/15 backdrop-blur-sm shadow-lg">
-            <p className="text-[11px] font-bold tracking-wider text-amber-400 uppercase mb-2">
+          <div className="rounded-lg bg-white p-3.5 sm:p-4 border border-[#E1E7F0] shadow-sm">
+            <p className="text-[11px] font-bold tracking-wider text-[#02204C] uppercase mb-2">
               {t('lineHeading')}
             </p>
 
-            <p className="text-[11px] sm:text-[11.5px] text-blue-100/90 leading-snug">
+            <p className="text-[11px] sm:text-[11.5px] text-[#555555] leading-snug">
               {t('lineDesc')}
             </p>
 
             <div className="mt-3 flex items-center gap-3">
               {/* QR Image */}
-              <div className="shrink-0 rounded-md bg-white p-1 shadow-sm border border-white/40">
+              <div className="shrink-0 rounded-md bg-white p-1 shadow-sm border border-[#E1E7F0]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/line-qr.png"
@@ -210,17 +195,17 @@ export function SiteFooter() {
                 <button
                   type="button"
                   onClick={handleCopyLine}
-                  className="inline-flex items-center gap-1 rounded bg-white/10 hover:bg-white/15 active:bg-white/20 px-2 py-1 text-[10.5px] text-blue-50 border border-white/15 transition-colors"
+                  className="inline-flex items-center gap-1 rounded bg-[#F9FAFD] hover:bg-[#EDF2FA] active:bg-[#E3EAF5] px-2 py-1 text-[10.5px] text-[#555555] border border-[#E1E7F0] transition-colors"
                   title={t('copyLineId')}
                 >
                   {copied ? (
                     <>
                       <Check size={10} className="text-emerald-400" />
-                      <span className="text-emerald-300">{t('copied')}</span>
+                      <span className="text-emerald-700">{t('copied')}</span>
                     </>
                   ) : (
                     <>
-                      <Copy size={10} className="text-blue-200" />
+                      <Copy size={10} className="text-[#02204C]" />
                       <span>{CONTACT_INFO.lineId}</span>
                     </>
                   )}
@@ -243,27 +228,27 @@ export function SiteFooter() {
       </div>
 
       {/* ── Sub-Footer / Copyright Bar (Mobile Responsive) ── */}
-      <div className="relative border-t border-white/10 bg-[#05112b]/60 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-10 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[10.5px] sm:text-[11px] text-blue-200/80">
+      <div className="relative border-t border-[#E1E7F0] bg-[#F9FAFD]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-10 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-[10.5px] sm:text-[11px] text-[#02204C]">
           <p className="text-center sm:text-left">
             {t('copyright')}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3.5 sm:gap-4">
-            <CookieSettingsButton />
-            <span aria-hidden className="h-2.5 w-px bg-white/20" />
-            <Link href="/privacy" className="hover:text-white transition-colors py-1">
+            <CookieSettingsButton className="hover:underline" />
+            <span aria-hidden className="h-2.5 w-px bg-[#02204C]/20" />
+            <Link href="/privacy" className="hover:underline py-1">
               {t('privacy')}
             </Link>
-            <span aria-hidden className="h-2.5 w-px bg-white/20" />
-            <Link href="/terms" className="hover:text-white transition-colors py-1">
+            <span aria-hidden className="h-2.5 w-px bg-[#02204C]/20" />
+            <Link href="/terms" className="hover:underline py-1">
               {t('terms')}
             </Link>
             <button
               type="button"
               onClick={scrollToTop}
               aria-label={t('backToTop')}
-              className="ml-1 grid h-7 w-7 place-items-center rounded-md bg-amber-400 text-blue-950 hover:bg-amber-300 active:scale-90 transition-all shadow-sm"
+              className="ml-1 grid h-7 w-7 place-items-center rounded-md bg-[#02204C] text-white hover:bg-[#123A73] active:scale-90 transition-all shadow-sm"
               title={t('backToTop')}
             >
               <ArrowUp size={13} strokeWidth={2.5} />

@@ -2,24 +2,25 @@ import { Users, BadgeCheck, CalendarOff, Wallet } from 'lucide-react';
 import { fmtBaht } from './shared';
 
 export function StaffStats({ total, activeCount, onLeaveCount, payroll }: { total: number; activeCount: number; onLeaveCount: number; payroll: number }) {
+  const stats = [
+    { icon: Users, tone: 'bg-blue-50 text-blue-700', label: 'พนักงานทั้งหมด', value: String(total), detail: 'รายชื่อในระบบ' },
+    { icon: BadgeCheck, tone: 'bg-emerald-50 text-emerald-700', label: 'กำลังทำงาน', value: String(activeCount), detail: 'สถานะปัจจุบัน' },
+    { icon: CalendarOff, tone: 'bg-amber-50 text-amber-700', label: 'ลาพัก', value: String(onLeaveCount), detail: 'พักงานชั่วคราว' },
+    { icon: Wallet, tone: 'bg-violet-50 text-violet-700', label: 'ค่าแรงรวมต่อเดือน', value: fmtBaht(payroll), detail: 'ไม่รวมผู้ลาออก' },
+  ];
+
   return (
-    <>
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm mb-6 grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-slate-100">
-        {[
-          { icon: <Users size={18} />,      tone: 'bg-blue-50 text-blue-600',       label: 'พนักงานทั้งหมด',     value: String(total) },
-          { icon: <BadgeCheck size={18} />, tone: 'bg-emerald-50 text-emerald-600', label: 'กำลังทำงาน',         value: String(activeCount) },
-          { icon: <CalendarOff size={18} />, tone: 'bg-amber-50 text-amber-600',    label: 'ลาพัก',              value: String(onLeaveCount) },
-          { icon: <Wallet size={18} />,     tone: 'bg-violet-50 text-violet-600',   label: 'ค่าแรงรวมต่อเดือน', value: fmtBaht(payroll) },
-        ].map((st, i) => (
-          <div key={i} className="flex items-center gap-3 p-4 md:p-5">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${st.tone}`}>{st.icon}</div>
-            <div className="min-w-0">
-              <p className="text-xl font-black text-slate-900 leading-tight truncate">{st.value}</p>
-              <p className="text-xs text-slate-500 mt-0.5">{st.label}</p>
-            </div>
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {stats.map(st => (
+        <div key={st.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-xs font-semibold text-slate-500">{st.label}</p>
+            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${st.tone}`}><st.icon size={18} /></div>
           </div>
-        ))}
-      </div>
-    </>
+          <p className="mt-3 truncate text-2xl font-black tracking-tight text-slate-900">{st.value}</p>
+          <p className="mt-1 text-xs text-slate-400">{st.detail}</p>
+        </div>
+      ))}
+    </div>
   );
 }

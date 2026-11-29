@@ -21,9 +21,9 @@ export function useCookieConsent() {
   const consent = useMemo(() => parseConsent(raw), [raw]);
   return { ready: raw !== 'pending', consent };
 }
-export function CookieSettingsButton() {
+export function CookieSettingsButton({ className = 'hover:text-white' }: { className?: string }) {
   const t = useTranslations('cookieConsent');
-  return <button type="button" onClick={() => window.dispatchEvent(new Event(CONSENT_SETTINGS_EVENT))} className="py-1 transition-colors hover:text-white">{t('settings')}</button>;
+  return <button type="button" onClick={() => window.dispatchEvent(new Event(CONSENT_SETTINGS_EVENT))} className={`py-1 transition-colors ${className}`}>{t('settings')}</button>;
 }
 
 export function CookieConsentBanner() {

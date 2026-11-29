@@ -5,23 +5,23 @@ import { StaffRowActions } from './staff-row-actions';
 
 export function StaffTable({ rows, onEdit, onDelete }: { rows: EmployeeRow[]; onEdit: (s: EmployeeRow) => void; onDelete: (s: EmployeeRow) => void }) {
   return (
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
+            <table className="w-full min-w-[820px] text-left text-sm">
               <thead>
-                <tr className="bg-slate-50/70 border-b border-slate-100 text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+                <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   <th className="px-6 py-3.5">พนักงาน</th>
                   <th className="px-6 py-3.5">ตำแหน่ง</th>
                   <th className="px-6 py-3.5">เบอร์ติดต่อ</th>
                   <th className="px-6 py-3.5">เริ่มงาน</th>
                   <th className="px-6 py-3.5 text-right">เงินเดือน</th>
                   <th className="px-6 py-3.5 text-center">สถานะ</th>
-                  <th className="px-6 py-3.5 w-24"></th>
+                  <th className="w-24 px-6 py-3.5"><span className="sr-only">จัดการ</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-50">
+              <tbody className="divide-y divide-slate-100">
                 {rows.map(s => (
-                  <tr key={s.id} className="hover:bg-slate-50/80 transition-colors">
+                  <tr key={s.id} className="transition-colors hover:bg-blue-50/40">
                     <td className="px-6 py-3.5">
                       <div className="flex items-center gap-3">
                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black shrink-0 ${avatarColor(s.empId || s.name)}`}>{initialOf(s.name)}</div>

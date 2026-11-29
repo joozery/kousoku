@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus } from 'lucide-react';
+import { Plus, UsersRound } from 'lucide-react';
 import { createEmployee, updateEmployee, deleteEmployee } from '@/app/actions/employees';
 import type { EmployeeRow } from '@/lib/employees';
 import type { EmpRole } from '@/models/Employee';
@@ -111,16 +111,24 @@ export function StaffClient({ initialEmployees }: { initialEmployees: EmployeeRo
   }
 
   return (
-    <div className="max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">พนักงาน</h1>
-          <p className="text-sm text-slate-500 mt-1">จัดการรายชื่อ ข้อมูลส่วนตัว และเงินเดือนของพนักงานทั้งหมด</p>
+    <div className="mx-auto max-w-7xl space-y-6 pb-8">
+      <div className="relative overflow-hidden rounded-3xl bg-[#0C2A58] px-5 py-6 text-white shadow-sm sm:px-7 sm:py-7">
+        <div aria-hidden className="pointer-events-none absolute -right-12 -top-24 h-64 w-64 rounded-full bg-blue-400/15 blur-3xl" />
+        <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/12 text-white ring-1 ring-white/20">
+              <UsersRound size={23} />
+            </div>
+            <div>
+              <p className="text-xs font-bold tracking-[0.16em] text-blue-200 uppercase">People management</p>
+              <h1 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">พนักงาน</h1>
+              <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-blue-100/90">จัดการรายชื่อ ข้อมูลส่วนตัว และเงินเดือนของพนักงานทั้งหมด</p>
+            </div>
+          </div>
+          <button type="button" onClick={openAdd} className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 text-sm font-bold text-[#0C2A58] shadow-sm transition-colors hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:w-auto">
+            <Plus size={18} /> เพิ่มพนักงานใหม่
+          </button>
         </div>
-        <button onClick={openAdd} className="flex items-center justify-center gap-2 h-10 px-5 bg-green-600 text-white rounded-xl font-bold text-sm hover:bg-green-700 transition-colors shadow-sm w-full md:w-auto">
-          <Plus size={16} /> เพิ่มพนักงานใหม่
-        </button>
       </div>
 
       <StaffStats total={initialEmployees.length} activeCount={activeCount} onLeaveCount={onLeaveCount} payroll={payroll} />
@@ -134,11 +142,17 @@ export function StaffClient({ initialEmployees }: { initialEmployees: EmployeeRo
         view={view} setView={setView}
       />
 
-      {filtered.length === 0 && <div className="bg-white rounded-2xl border border-slate-200"><StaffEmpty isEmpty={initialEmployees.length === 0} /></div>}
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h2 className="text-base font-bold text-slate-900">รายชื่อพนักงาน</h2>
+          <p className="mt-0.5 text-xs text-slate-500">แสดง {filtered.length} จาก {initialEmployees.length} รายการ</p>
+        </div>
+        <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600">{filtered.length} คน</span>
+      </div>
+
+      {filtered.length === 0 && <div className="rounded-2xl border border-slate-200 bg-white"><StaffEmpty isEmpty={initialEmployees.length === 0} /></div>}
       {filtered.length > 0 && view === 'cards' && <StaffCardGrid rows={filtered} onEdit={openEdit} onDelete={setDeleteTarget} />}
       {filtered.length > 0 && view === 'table' && <StaffTable rows={filtered} onEdit={openEdit} onDelete={setDeleteTarget} />}
-
-      <p className="text-xs text-slate-400 mt-4">แสดง {filtered.length} จาก {initialEmployees.length} รายการ</p>
 
       <StaffFormModal
         modal={modal} form={form} setForm={setForm} error={error}

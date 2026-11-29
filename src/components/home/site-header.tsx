@@ -18,7 +18,7 @@ function LogoMark() {
   return (
     <Link href="/" className="flex items-center min-w-0 shrink-0">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo/logokosoku.png" alt="KOUSOKU (THAILAND) CO., LTD." className="h-8 sm:h-9 w-auto object-contain" />
+      <img src="/logo/logokosoku.png" alt="KOUSOKU (THAILAND) CO., LTD." className="h-12 sm:h-13 w-auto object-contain" />
     </Link>
   );
 }
