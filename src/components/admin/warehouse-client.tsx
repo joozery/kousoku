@@ -11,6 +11,7 @@ import {
 import type { StockItem, MovementRow, WarehouseStats } from '@/lib/warehouse';
 import { receiveStock, disburseStock, adjustStock, lookupPOItems, moveStockBulk, getProductMovements } from '@/app/actions/warehouse';
 import { DatePicker } from "@/components/ui/date-picker";
+import { ProductThumb } from "@/components/admin/product-thumb";
 
 const MIN_STOCK_UI = 8; // ต้องตรงกับ MIN_STOCK ใน lib/warehouse
 
@@ -381,7 +382,7 @@ function ProductHistoryModal({
       <div className="relative bg-white rounded-md shadow-2xl w-full max-w-3xl mx-4 max-h-[85vh] flex flex-col">
         <div className="flex items-center justify-between p-5 border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <img src={product.image} alt={product.label} className="w-11 h-11 object-contain rounded-lg border border-slate-100 bg-white shrink-0" />
+            <ProductThumb src={product.image} name={product.label} seed={product.brand} className="w-11 h-11" />
             <div>
               <h2 className="text-base font-black text-slate-900">{product.label}</h2>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -625,7 +626,7 @@ function StockTable({ items, onAdjust, onHistory }: { items: StockItem[]; onAdju
                     title="ดูประวัติ ซื้อ-ขาย (INV/PO)"
                     className="flex items-center gap-4 text-left w-full group/name"
                   >
-                    <img src={p.image} alt={p.label} className="w-10 h-10 object-contain rounded-md shrink-0" />
+                    <ProductThumb src={p.image} name={p.label} seed={p.brand} className="w-10 h-10" />
                     <div>
                       <div className="flex items-center gap-1.5 mb-0.5">
                         {p.brandLogo && (

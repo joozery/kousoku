@@ -4,7 +4,10 @@ export type ProductType = string;
 
 export interface IProduct {
   productType: string;
-  brand: string;
+  code: string;        // รหัสสินค้า (CODE Product)
+  unit: string;        // หน่วยนับ เช่น PCS, SET
+  supplier: string;    // ชื่อซัพพลายเออร์
+  brand: string;       // ยี่ห้อ หรือชื่อลูกค้าเจ้าของสินค้า
   model: string;
   size: string;
   type: string;
@@ -28,6 +31,9 @@ export interface IProduct {
 
 const ProductSchema = new Schema<IProduct>({
   productType:      { type: String, default: 'general' },
+  code:             { type: String, default: '', index: true },
+  unit:             { type: String, default: '' },
+  supplier:         { type: String, default: '' },
   brand:            { type: String, required: true },
   model:            { type: String, required: true },
   size:             { type: String, default: '' },
@@ -50,4 +56,6 @@ const ProductSchema = new Schema<IProduct>({
   createdAt: { type: Date, default: Date.now },
 });
 
-export const Product = models.Product ?? model<IProduct>('Product', ProductSchema);
+// dev: ล้าง model ที่แคชไว้เพื่อให้ schema ใหม่มีผลหลัง HMR
+if (models.Product) delete models.Product;
+export const Product = models.Product || model<IProduct>('Product', ProductSchema);

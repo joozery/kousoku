@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useTransition, useRef } from 'react';
+import { ProductThumb } from '@/components/admin/product-thumb';
 import { useRouter } from 'next/navigation';
 import {
   Search, Plus, Edit2, Trash2, X, Package,
@@ -49,6 +50,7 @@ function calcDerivedPrices(cash: number) {
 }
 
 const EMPTY_FORM = {
+  code: '', unit: '', supplier: '',
   brand: '', model: '', size: '', type: '', note: '',
   description: '', warranty: '',
   priceCash: 0, priceCredit: 0, priceInstallment: 0, costPrice: 0,
@@ -58,6 +60,16 @@ const EMPTY_FORM = {
   category: 'general',
   stock: 0, year: '26',
 };
+
+/** กำไร % จากราคาขาย — null ถ้าคำนวณไม่ได้ (ไม่มีราคาซื้อหรือราคาขาย) */
+function profitPct(p: { priceCash: number; costPrice?: number }): number | null {
+  if (!p.costPrice || !p.priceCash) return null;
+  return ((p.priceCash - p.costPrice) / p.priceCash) * 100;
+}
+/** รายการที่ควรตรวจสอบ: ไม่มีราคาซื้อ/ราคาขาย หรือขายต่ำกว่าทุน */
+function needsReview(p: { priceCash: number; costPrice?: number }): boolean {
+  return !p.costPrice || !p.priceCash || p.priceCash < p.costPrice;
+}
 
 const fmt = (n: number) => n.toLocaleString('th-TH', { minimumFractionDigits: 2 });
 
@@ -91,6 +103,8 @@ export function ProductsClient({
   const [search, setSearch]               = useState('');
   const [sizeTab, setSizeTab]             = useState('all');
   const [brandFilter, setBrandFilter]     = useState('');
+  const [supplierFilter, setSupplierFilter] = useState('');
+  const [reviewOnly, setReviewOnly]       = useState(false);
   const [categoryFilter, setCategoryFilter] = useState('');
   const [sortKey, setSortKey]             = useState('brand');
   const [sortDir, setSortDir]             = useState<SortDir>('asc');
@@ -132,6 +146,12 @@ export function ProductsClient({
     return [...new Set(base.map(p => p.brand))].sort();
   }, [initialProducts, sizeTab]);
 
+  const allSuppliers = useMemo(
+    () => [...new Set(initialProducts.map(p => p.supplier).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th')),
+    [initialProducts]
+  );
+  const reviewCount = useMemo(() => initialProducts.filter(needsReview).length, [initialProducts]);
+
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
     return initialProducts
@@ -139,11 +159,15 @@ export function ProductsClient({
         const matchSize     = sizeTab === 'all' || p.size === sizeTab;
         const matchBrand    = !brandFilter || p.brand === brandFilter;
         const matchCategory = !categoryFilter || p.category === categoryFilter;
+        const matchSupplier = !supplierFilter || p.supplier === supplierFilter;
+        const matchReview   = !reviewOnly || needsReview(p);
         const matchSearch = !q ||
+          (p.code || '').toLowerCase().includes(q) ||
+          (p.supplier || '').toLowerCase().includes(q) ||
           p.brand.toLowerCase().includes(q) ||
           p.model.toLowerCase().includes(q) ||
           (p.size || '').toLowerCase().includes(q);
-        return matchSize && matchBrand && matchCategory && matchSearch;
+        return matchSize && matchBrand && matchCategory && matchSupplier && matchReview && matchSearch;
       })
       .sort((a, b) => {
         const av = a[sortKey as keyof ProductRow] as string | number;
@@ -152,7 +176,7 @@ export function ProductsClient({
           ? av - bv : String(av ?? '').localeCompare(String(bv ?? ''), 'th');
         return sortDir === 'asc' ? cmp : -cmp;
       });
-  }, [initialProducts, sizeTab, brandFilter, search, sortKey, sortDir]);
+  }, [initialProducts, sizeTab, brandFilter, categoryFilter, supplierFilter, reviewOnly, search, sortKey, sortDir]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const paginated  = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -167,6 +191,7 @@ export function ProductsClient({
   function openEdit(p: ProductRow) {
     setEditTarget(p);
     setForm({
+      code: p.code ?? '', unit: p.unit ?? '', supplier: p.supplier ?? '',
       brand: p.brand, model: p.model, size: p.size ?? '',
       type: p.type, note: p.note,
       description: p.description ?? '', warranty: p.warranty ?? '',
@@ -357,7 +382,7 @@ export function ProductsClient({
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white border border-slate-100 rounded-xl px-4 py-3 flex items-center gap-3">
           <div className="bg-slate-100 p-2 rounded-lg"><Package size={16} className="text-slate-600" /></div>
           <div>
@@ -379,7 +404,24 @@ export function ProductsClient({
             <p className="text-lg font-bold text-slate-900 leading-none mt-0.5">{initialProducts.filter(p => p.stock > 0 && p.stock <= 5).length} <span className="text-xs font-normal text-slate-400">รายการ</span></p>
           </div>
         </div>
+        <div className="bg-white border border-slate-100 rounded-xl px-4 py-3 flex items-center gap-3">
+          <div className="bg-slate-100 p-2 rounded-lg"><Layers size={16} className="text-slate-600" /></div>
+          <div>
+            <p className="text-[10px] text-slate-400 font-medium">ซัพพลายเออร์</p>
+            <p className="text-lg font-bold text-slate-900 leading-none mt-0.5">{allSuppliers.length} <span className="text-xs font-normal text-slate-400">ราย</span></p>
+          </div>
+        </div>
       </div>
+
+      {reviewCount > 0 && (
+        <button type="button" onClick={() => { setReviewOnly(v => !v); setPage(1); }}
+          className={`w-full flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition-colors ${reviewOnly ? 'bg-amber-100 border-amber-300' : 'bg-amber-50 border-amber-200 hover:bg-amber-100/70'}`}>
+          <Tag size={15} className="text-amber-600 shrink-0" />
+          <span className="text-amber-800">
+            <b>{reviewCount} รายการ</b> ยังไม่มีราคาซื้อ/ราคาขาย หรือขายต่ำกว่าทุน — {reviewOnly ? 'กำลังแสดงเฉพาะรายการเหล่านี้ (กดเพื่อดูทั้งหมด)' : 'กดเพื่อดูเฉพาะรายการเหล่านี้'}
+          </span>
+        </button>
+      )}
 
       {/* Table Card */}
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
@@ -421,7 +463,7 @@ export function ProductsClient({
         <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center px-4 py-3 border-b border-slate-100 bg-slate-50/50">
           {isGeneralProduct && (
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0">ยี่ห้อ:</span>
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0">ลูกค้า/ยี่ห้อ:</span>
               <div className="relative">
                 <select value={brandFilter} onChange={e => { setBrandFilter(e.target.value); setPage(1); }}
                   className="text-xs bg-white border border-slate-200 text-slate-700 rounded-lg px-3 py-1.5 pr-7 focus:outline-none focus:ring-2 focus:ring-slate-900/10 appearance-none w-44">
@@ -432,9 +474,22 @@ export function ProductsClient({
               </div>
             </div>
           )}
+          {allSuppliers.length > 0 && (
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0">ซัพพลายเออร์:</span>
+              <div className="relative">
+                <select value={supplierFilter} onChange={e => { setSupplierFilter(e.target.value); setPage(1); }}
+                  className="text-xs bg-white border border-slate-200 text-slate-700 rounded-lg px-3 py-1.5 pr-7 focus:outline-none focus:ring-2 focus:ring-slate-900/10 appearance-none w-44">
+                  <option value="">ทั้งหมด ({allSuppliers.length})</option>
+                  {allSuppliers.map(s => <option key={s} value={s}>{s}</option>)}
+                </select>
+                <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              </div>
+            </div>
+          )}
           <div className="relative ml-auto">
             <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-            <input type="text" placeholder={`ค้นหา${tabInfo.label}...`} value={search}
+            <input type="text" placeholder="ค้นหารหัส ชื่อ ลูกค้า..." value={search}
               onChange={e => { setSearch(e.target.value); setPage(1); }}
               className="pl-8 pr-8 py-1.5 w-52 text-xs bg-white border border-slate-200 rounded-lg placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
             {search && <button onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-300 hover:text-slate-500"><X size={12} /></button>}
@@ -452,8 +507,11 @@ export function ProductsClient({
                     ขนาด <SortIcon col="size" sortKey={sortKey} sortDir={sortDir} />
                   </th>
                 )}
-                <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider cursor-pointer hover:bg-slate-100" onClick={() => toggleSort('brand')}>
-                  ยี่ห้อ <SortIcon col="brand" sortKey={sortKey} sortDir={sortDir} />
+                <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider cursor-pointer hover:bg-slate-100 whitespace-nowrap" onClick={() => toggleSort('code')}>
+                  รหัส <SortIcon col="code" sortKey={sortKey} sortDir={sortDir} />
+                </th>
+                <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider cursor-pointer hover:bg-slate-100 whitespace-nowrap" onClick={() => toggleSort('brand')}>
+                  ลูกค้า/ยี่ห้อ <SortIcon col="brand" sortKey={sortKey} sortDir={sortDir} />
                 </th>
                 <th className="px-4 py-3 text-left text-[10px] font-bold text-slate-400 uppercase tracking-wider cursor-pointer hover:bg-slate-100" onClick={() => toggleSort('model')}>
                   ชื่อ/รุ่น <SortIcon col="model" sortKey={sortKey} sortDir={sortDir} />
@@ -468,12 +526,8 @@ export function ProductsClient({
                 <th className="px-4 py-3 text-right text-[10px] font-bold text-slate-700 uppercase tracking-wider cursor-pointer hover:bg-slate-100" onClick={() => toggleSort('priceCash')}>
                   เงินสด <SortIcon col="priceCash" sortKey={sortKey} sortDir={sortDir} />
                 </th>
-                <th className="px-4 py-3 text-right text-[10px] font-bold text-slate-400 uppercase tracking-wider cursor-pointer hover:bg-slate-100" onClick={() => toggleSort('priceCredit')}>
-                  รูดบัตร <SortIcon col="priceCredit" sortKey={sortKey} sortDir={sortDir} />
-                </th>
-                <th className="px-4 py-3 text-right text-[10px] font-bold text-slate-400 uppercase tracking-wider cursor-pointer hover:bg-slate-100" onClick={() => toggleSort('priceInstallment')}>
-                  ผ่อน <SortIcon col="priceInstallment" sortKey={sortKey} sortDir={sortDir} />
-                </th>
+                <th className="px-4 py-3 text-right text-[10px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">% กำไร</th>
+                <th className="px-4 py-3 text-center text-[10px] font-bold text-slate-400 uppercase tracking-wider">หน่วย</th>
                 <th className="px-4 py-3 text-center text-[10px] font-bold text-slate-400 uppercase tracking-wider cursor-pointer hover:bg-slate-100" onClick={() => toggleSort('stock')}>
                   สต๊อก <SortIcon col="stock" sortKey={sortKey} sortDir={sortDir} />
                 </th>
@@ -488,9 +542,12 @@ export function ProductsClient({
                     <td className="px-4 py-3 text-[11px] text-slate-300">{(page - 1) * PAGE_SIZE + idx + 1}</td>
                     {isGeneralProduct && (
                       <td className="px-4 py-3">
-                        <span className="font-mono text-[13px] font-semibold text-slate-900 bg-slate-100/80 border border-slate-200/50 px-2 py-1 rounded-md">{p.size}</span>
+                        {p.size ? <span className="font-mono text-[13px] font-semibold text-slate-900 bg-slate-100/80 border border-slate-200/50 px-2 py-1 rounded-md">{p.size}</span> : <span className="text-slate-200">—</span>}
                       </td>
                     )}
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      {p.code ? <span className="font-mono text-[11px] font-semibold text-slate-600">{p.code}</span> : <span className="text-slate-200">—</span>}
+                    </td>
                     <td className="px-4 py-3">
                       {logo ? (
                         <img src={logo} alt={p.brand} className="h-5 w-14 object-contain mix-blend-multiply" />
@@ -500,10 +557,11 @@ export function ProductsClient({
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
-                        {p.image && p.image !== '/yang.png' && (
-                          <img src={p.image} alt={p.model} className="w-7 h-7 object-contain rounded" />
-                        )}
-                        <span className="font-semibold text-slate-800 text-[13px]">{p.model}</span>
+                        <ProductThumb src={p.image} name={p.model} seed={p.brand} className="w-10 h-10" />
+                        <div className="min-w-0">
+                          <span className="font-semibold text-slate-800 text-[13px] block max-w-[360px] truncate" title={p.model}>{p.model}</span>
+                          {p.supplier && <span className="text-[10px] text-slate-400">ซัพพลายเออร์: {p.supplier}</span>}
+                        </div>
                         {p.badge && <span className="text-[9px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded font-bold">{p.badge}</span>}
                       </div>
                     </td>
@@ -519,8 +577,14 @@ export function ProductsClient({
                     <td className="px-4 py-3 text-right">
                       <span className="text-sm font-black text-slate-900">{fmt(p.priceCash)}</span>
                     </td>
-                    <td className="px-4 py-3 text-right text-slate-400 text-xs">{fmt(p.priceCredit)}</td>
-                    <td className="px-4 py-3 text-right text-slate-500 text-xs font-semibold">{fmt(p.priceInstallment)}</td>
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      {(() => {
+                        const pct = profitPct(p);
+                        if (pct === null) return <span className="text-[10px] font-semibold text-amber-600 bg-amber-50 border border-amber-100 px-1.5 py-0.5 rounded">ตรวจสอบ</span>;
+                        return <span className={`text-xs font-bold ${pct < 0 ? 'text-red-600' : 'text-emerald-600'}`}>{pct.toFixed(1)}%</span>;
+                      })()}
+                    </td>
+                    <td className="px-4 py-3 text-center text-[11px] font-semibold text-slate-500">{p.unit || '—'}</td>
                     <td className="px-4 py-3 text-center">
                       <span className={`text-xs font-bold px-2.5 py-1 rounded-md ${p.stock === 0 ? 'bg-red-50 text-red-600 border border-red-100' : p.stock <= 5 ? 'bg-amber-50 text-amber-600 border border-amber-100' : 'text-emerald-700 bg-emerald-50 border border-emerald-100'}`}>
                         {p.stock}
@@ -536,7 +600,7 @@ export function ProductsClient({
                 );
               })}
               {filtered.length === 0 && (
-                <tr><td colSpan={12} className="py-20 text-center text-sm text-slate-400">ยังไม่มีสินค้าในหมวดนี้</td></tr>
+                <tr><td colSpan={13} className="py-20 text-center text-sm text-slate-400">{reviewOnly || search || brandFilter || supplierFilter ? 'ไม่พบสินค้าที่ตรงกับตัวกรอง' : 'ยังไม่มีสินค้าในหมวดนี้'}</td></tr>
               )}
             </tbody>
           </table>
@@ -587,9 +651,23 @@ export function ProductsClient({
             <div className="p-6 space-y-4 overflow-y-auto max-h-[72vh]">
               {error && <p className="text-xs text-red-500 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
 
+              <div className="grid grid-cols-3 gap-4">
+                <Field label="รหัสสินค้า">
+                  <input value={form.code} onChange={e => setForm(f => ({ ...f, code: e.target.value.toUpperCase() }))} className={`${inputCls} font-mono`} placeholder="เช่น ATS0004" />
+                </Field>
+                <Field label="หน่วยนับ">
+                  <input list="unit-options" value={form.unit} onChange={e => setForm(f => ({ ...f, unit: e.target.value.toUpperCase() }))} className={inputCls} placeholder="PCS, SET, ROLL..." />
+                  <datalist id="unit-options">{['PCS', 'SET', 'EA', 'ROLL', 'TRIP', 'JOB'].map(u => <option key={u} value={u} />)}</datalist>
+                </Field>
+                <Field label="ซัพพลายเออร์">
+                  <input list="supplier-options" value={form.supplier} onChange={e => setForm(f => ({ ...f, supplier: e.target.value }))} className={inputCls} placeholder="ผู้จำหน่าย" />
+                  <datalist id="supplier-options">{allSuppliers.map(s => <option key={s} value={s} />)}</datalist>
+                </Field>
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 {/* Brand */}
-                <Field label="ยี่ห้อ *">
+                <Field label="ลูกค้า / ยี่ห้อ *">
                   <div className="relative">
                     <button type="button" onClick={() => setBrandOpen(o => !o)}
                       className={`${inputCls} flex items-center gap-2 text-left`}>
@@ -600,7 +678,7 @@ export function ProductsClient({
                           )}
                           <span className="font-bold text-slate-800">{form.brand}</span>
                         </>
-                      ) : <span className="text-slate-400">เลือกแบรนด์</span>}
+                      ) : <span className="text-slate-400">เลือกหรือพิมพ์ชื่อลูกค้า/ยี่ห้อ</span>}
                       <ChevronDown size={12} className="ml-auto text-slate-400 shrink-0" />
                     </button>
                     {brandOpen && (
@@ -740,9 +818,7 @@ export function ProductsClient({
               <Field label="รูปสินค้า">
                 <div className="flex items-center gap-3">
                   <div className="w-16 h-16 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-center shrink-0 overflow-hidden">
-                    {form.image && form.image !== '/yang.png' ? (
-                      <img src={form.image} alt="preview" className="w-full h-full object-contain" />
-                    ) : <ImageIcon size={20} className="text-slate-300" />}
+                    <ProductThumb src={form.image} name={form.model || 'สินค้า'} seed={form.brand} className="w-16 h-16 border-0 rounded-none" />
                   </div>
                   <div className="flex-1 space-y-2">
                     <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleImageUpload} />

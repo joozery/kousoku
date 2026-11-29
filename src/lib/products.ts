@@ -22,7 +22,7 @@ export async function getProducts(filters?: {
     query.$and = filters.q.trim().split(/\s+/).slice(0, 5).map((token) => {
       const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const rx = new RegExp(escaped.replace(/[/-]/g, '[/\\-R ]?'), 'i');
-      return { $or: [{ brand: rx }, { model: rx }, { size: rx }] };
+      return { $or: [{ brand: rx }, { model: rx }, { size: rx }, { code: rx }] };
     });
   }
   if (filters?.brand)       query.brand   = new RegExp(`^${filters.brand}$`, 'i');

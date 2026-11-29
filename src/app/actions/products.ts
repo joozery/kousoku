@@ -7,6 +7,9 @@ import type { ProductType } from '@/models/Product';
 
 type ProductInput = {
   productType?: ProductType;
+  code?: string;
+  unit?: string;
+  supplier?: string;
   brand: string;
   model: string;
   size?: string;
@@ -43,11 +46,16 @@ export async function createProduct(data: ProductInput): Promise<Result> {
       size: pSize
     });
     
+    const code = (data.code ?? '').trim();
+    if (code && await Product.exists({ code })) {
+      return { ok: false, error: `รหัสสินค้า ${code} มีอยู่ในระบบแล้ว` };
+    }
+
     if (exists) {
       return { ok: false, error: `มีสินค้า ${data.brand} ${data.model} ${pSize} อยู่ในระบบแล้ว กรุณาไปแก้ไขสต๊อกแทน` };
     }
 
-    await Product.create({ ...data, productType: pType, size: pSize });
+    await Product.create({ ...data, code, productType: pType, size: pSize });
     revalidatePath('/admin/products');
     return { ok: true };
   } catch (e) {
@@ -59,7 +67,11 @@ export async function createProduct(data: ProductInput): Promise<Result> {
 export async function updateProduct(id: string, data: ProductInput): Promise<Result> {
   try {
     await connectDB();
-    await Product.findByIdAndUpdate(id, { ...data, size: data.size ?? '' });
+    const code = (data.code ?? '').trim();
+    if (code && await Product.exists({ code, _id: { $ne: id } })) {
+      return { ok: false, error: `รหัสสินค้า ${code} มีอยู่ในระบบแล้ว` };
+    }
+    await Product.findByIdAndUpdate(id, { ...data, code, size: data.size ?? '' });
     revalidatePath('/admin/products');
     return { ok: true };
   } catch (e) {

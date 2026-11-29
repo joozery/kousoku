@@ -15,6 +15,7 @@ import type { DocType, PaymentMethod } from '@/lib/documents';
 import { newDocHref, type CreatableDocType } from '@/lib/doc-routes';
 import type { UnifiedCustomerRow } from '@/lib/customers';
 import type { ProductRow } from '@/lib/products';
+import { ProductThumb } from '@/components/admin/product-thumb';
 import type { ServiceItemRow } from '@/lib/service-items';
 import type { getActiveEmployees } from '@/lib/employees';
 type ActiveEmployee = Awaited<ReturnType<typeof getActiveEmployees>>[number];
@@ -228,7 +229,9 @@ export function NewDocumentClient({
 
   function selectPickerEntry(key: number, entry: PickerEntry) {
     setLines((prev) => prev.map((l) => l.key !== key ? l : entry.kind === 'product'
-      ? { ...l, productId: entry.data.id, description: `${entry.data.brand} ${entry.data.model} ${entry.data.size}`, unitPrice: entry.data.priceCash, lineCostPrice: entry.data.costPrice ?? 0 }
+      ? { ...l, productId: entry.data.id, itemCode: entry.data.code || l.itemCode, unit: entry.data.unit || l.unit,
+          // สินค้ามีรหัส (สินค้า B2B) → ใช้ชื่อสินค้าตรง ๆ ไม่ต่อชื่อลูกค้า/ยี่ห้อ
+          description: (entry.data.code ? `${entry.data.model} ${entry.data.size}` : `${entry.data.brand} ${entry.data.model} ${entry.data.size}`).trim(), unitPrice: entry.data.priceCash, lineCostPrice: entry.data.costPrice ?? 0 }
       : { ...l, productId: undefined, description: entry.data.name, unitPrice: entry.data.price, lineCostPrice: entry.data.price * 0.5 }
     ));
     setProductPickerLineKey(null);
@@ -1126,16 +1129,17 @@ export function NewDocumentClient({
       {productPickerLineKey !== null && (
         <PickerModal
           title="เลือกสินค้า / บริการ"
-          placeholder="ค้นหายี่ห้อ รุ่น ขนาด / สเปก หรือชื่อบริการ..."
+          placeholder="ค้นหารหัส ชื่อสินค้า ลูกค้า / ยี่ห้อ หรือชื่อบริการ..."
           items={pickerEntries}
           filterFn={(entry, q) => entry.kind === 'product'
-            ? `${entry.data.brand} ${entry.data.model} ${entry.data.size}`.toLowerCase().includes(q)
+            ? `${entry.data.code} ${entry.data.brand} ${entry.data.model} ${entry.data.size} ${entry.data.supplier}`.toLowerCase().includes(q)
             : entry.data.name.toLowerCase().includes(q)}
           renderItem={(entry) => entry.kind === 'product' ? (
             <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-slate-800 truncate">{entry.data.brand} {entry.data.model}</p>
-                <p className="text-xs text-slate-400">{entry.data.size}</p>
+              <ProductThumb src={entry.data.image} name={entry.data.model} seed={entry.data.brand} className="w-9 h-9" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-slate-800 truncate">{entry.data.code ? entry.data.model : `${entry.data.brand} ${entry.data.model}`}</p>
+                <p className="text-xs text-slate-400">{entry.data.code ? `${entry.data.code} · ${entry.data.brand}${entry.data.unit ? ` · ${entry.data.unit}` : ''}` : entry.data.size}</p>
               </div>
               <div className="text-right shrink-0">
                 <p className="text-sm font-bold text-green-600">฿{entry.data.priceCash.toLocaleString()}</p>
