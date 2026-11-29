@@ -109,6 +109,11 @@ export function DocumentSettingsForm({ settings }: { settings: IDocumentSettings
             <input name="taxId" defaultValue={settings.taxId} placeholder="0105560197458"
               className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100" />
           </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-500 mb-1.5">สาขา</label>
+            <input name="branch" defaultValue={settings.branch} placeholder="สำนักงานใหญ่ / สาขาที่ 00001"
+              className="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-green-400 focus:ring-2 focus:ring-green-100" />
+          </div>
         </div>
 
         <div>

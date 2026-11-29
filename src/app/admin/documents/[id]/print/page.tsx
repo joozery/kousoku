@@ -6,6 +6,7 @@ import { getDocumentById, DOC_TYPE_COLOR } from '@/lib/documents';
 import { getDocumentSettings } from '@/lib/document-settings';
 import { PrintPageShell } from '@/components/admin/documents/print-page-shell';
 import { DocumentTemplate, type DocumentTemplateProps } from '@/components/admin/documents/document-template';
+import { DeliveryOrderTemplate } from '@/components/admin/documents/delivery-order-template';
 import { PaymentInfoPage } from '@/components/admin/documents/payment-info-page';
 
 export const dynamic = 'force-dynamic';
@@ -18,6 +19,7 @@ const DOC_TYPE_PRINT_LABEL: Record<string, string> = {
   billing_note: 'ใบแจ้งหนี้',
   payment_note: 'ใบรับชำระ',
   booking_note: 'ใบจอง',
+  delivery_note: 'ใบส่งสินค้า',
 };
 
 // ใบเสร็จที่ไม่มี VAT ใช้ชื่อ "ใบเสร็จรับเงิน" เฉยๆ — มี VAT ถึงจะนับเป็นใบกำกับภาษีได้ด้วย
@@ -115,6 +117,47 @@ export default async function DocumentPrintPage({
     technicianName: doc.technicianName || undefined,
     qrCodeUrl,
   };
+
+  // ใบส่งสินค้า: แม่แบบเฉพาะ พิมพ์เป็นชุด 2 ใบ (ต้นฉบับ + สำเนา) หรือใบเดียวด้วย ?copies=single
+  if (doc.type === 'delivery_note') {
+    const single = copies === 'single';
+    const base = {
+      docNumber: doc.docNumber,
+      deliveryDate: fmtDate(doc.deliveryDate || doc.issuedAt),
+      seller: settings,
+      customer: {
+        code: doc.customerCode || undefined,
+        name: doc.customerName,
+        shippingAddress: doc.shippingAddress || doc.customerAddress || undefined,
+        contactName: doc.contactName || undefined,
+        phone: doc.customerPhone || undefined,
+      },
+      customerPO: doc.customerPO || undefined,
+      productionOrder: doc.productionOrder || undefined,
+      paymentTerms: doc.paymentTerms || undefined,
+      paymentDueDate: doc.dueDate ? fmtDate(doc.dueDate) : undefined,
+      salesperson: doc.salesperson || undefined,
+      items: doc.items.map(i => ({ itemCode: i.itemCode, description: i.description, qty: i.qty, unit: i.unit, unitPrice: i.unitPrice, lineTotal: i.lineTotal })),
+      hidePrices: doc.hidePrices,
+      subtotal: doc.subtotal,
+      vatRate: doc.vatRate,
+      vatAmount: doc.vatAmount,
+      grandTotal: doc.grandTotal,
+      notes: doc.note ? [doc.note] : [],
+    };
+    const doToolbar = (
+      <div className="flex items-center rounded-lg border border-slate-200 overflow-hidden">
+        <Link href={`/admin/documents/${id}/print`} className={`px-3 py-1.5 text-xs font-bold transition-colors ${!single ? 'bg-slate-800 text-white' : 'bg-white text-slate-500 hover:bg-slate-50'}`}>ชุด 2 ใบ</Link>
+        <Link href={`/admin/documents/${id}/print?copies=single`} className={`px-3 py-1.5 text-xs font-bold transition-colors ${single ? 'bg-slate-800 text-white' : 'bg-white text-slate-500 hover:bg-slate-50'}`}>ใบเดียว</Link>
+      </div>
+    );
+    return (
+      <PrintPageShell toolbarExtra={doToolbar}>
+        <DeliveryOrderTemplate {...base} copyLabel="(ต้นฉบับ)" />
+        {!single && <DeliveryOrderTemplate {...base} copyLabel="(สำเนา)" />}
+      </PrintPageShell>
+    );
+  }
 
   // ใบเสร็จที่มี VAT พิมพ์เป็นชุด 6 ใบโดยอัตโนมัติ (เลือกพิมพ์ใบเดียวได้ด้วย ?copies=single)
   const isInvoiceSet = doc.type === 'invoice' && doc.vatRate > 0;

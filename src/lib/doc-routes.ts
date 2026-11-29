@@ -8,6 +8,7 @@ export const CREATABLE_DOC_SLUGS = {
   billing_note: 'billing-note',
   credit_note:  'credit-note',
   booking_note: 'booking-note',
+  delivery_note: 'delivery-note',
 } as const satisfies Partial<Record<DocType, string>>;
 
 export type CreatableDocType = keyof typeof CREATABLE_DOC_SLUGS;

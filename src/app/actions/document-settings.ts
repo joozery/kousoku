@@ -20,6 +20,7 @@ export async function updateDocumentInfo(_prev: ActionResult | null, formData: F
           website:      (formData.get('website') as string) ?? '',
           lineId:       (formData.get('lineId') as string) ?? '',
           taxId:        (formData.get('taxId') as string) ?? '',
+          branch:       (formData.get('branch') as string) ?? '',
           issuerName:   (formData.get('issuerName') as string) ?? '',
           approverName: (formData.get('approverName') as string) ?? '',
           updatedAt:    new Date(),

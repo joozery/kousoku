@@ -1,7 +1,7 @@
 import connectDB from './mongodb';
 import { FinancialDocument } from '@/models/FinancialDocument';
 
-export type DocType      = 'invoice' | 'quote' | 'credit_note' | 'billing_note' | 'payment_note' | 'booking_note';
+export type DocType      = 'invoice' | 'quote' | 'credit_note' | 'billing_note' | 'payment_note' | 'booking_note' | 'delivery_note';
 export type PaymentMethod = 'cash' | 'transfer' | 'credit_card' | 'pending';
 
 // สีประจำชนิดเอกสาร — ใช้ทั้งหน้าเลือกประเภทและหัวใบตอนพิมพ์
@@ -12,10 +12,13 @@ export const DOC_TYPE_COLOR: Record<string, string> = {
   credit_note:  '#e11d48', // แดงกุหลาบ — ใบลดหนี้
   booking_note: '#d97706', // ส้มอำพัน — ใบจอง
   payment_note: '#4f46e5', // คราม — ใบรับชำระ
+  delivery_note: '#0b2878', // กรมท่า — ใบส่งสินค้า
 };
 
 export type DocItem = {
   productId?:   string; // ผูกกับสินค้าในคลัง (ตัดสต๊อกอัตโนมัติสำหรับ INV/ใบแจ้งหนี้)
+  itemCode?:    string;
+  unit?:        string;
   description:  string;
   qty:          number;
   unitPrice:    number;
@@ -40,6 +43,15 @@ export type DocRow = {
   customerAddress: string;
   customerTaxId:   string;
   customerBranch:  string;
+  customerCode:    string;
+  shippingAddress: string;
+  contactName:     string;
+  deliveryDate:    string;
+  customerPO:      string;
+  productionOrder: string;
+  paymentTerms:    string;
+  salesperson:     string;
+  hidePrices:      boolean;
   items:         DocItem[];
   subtotal:      number;
   discountTotal: number;
@@ -88,9 +100,20 @@ function normalize(d: any): DocRow {
     customerAddress: d.customerAddress ?? '',
     customerTaxId:   d.customerTaxId   ?? '',
     customerBranch:  d.customerBranch  ?? '',
+    customerCode:    d.customerCode    ?? '',
+    shippingAddress: d.shippingAddress ?? '',
+    contactName:     d.contactName     ?? '',
+    deliveryDate:    d.deliveryDate instanceof Date ? d.deliveryDate.toISOString() : '',
+    customerPO:      d.customerPO      ?? '',
+    productionOrder: d.productionOrder ?? '',
+    paymentTerms:    d.paymentTerms    ?? '',
+    salesperson:     d.salesperson     ?? '',
+    hidePrices:      d.hidePrices      ?? false,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     items: (d.items ?? []).map((item: any) => ({
       productId:    item.productId ? String(item.productId) : undefined,
+      itemCode:     item.itemCode     ?? '',
+      unit:         item.unit         ?? '',
       description:  item.description  ?? '',
       qty:          item.qty          ?? 0,
       unitPrice:    item.unitPrice    ?? 0,
@@ -196,7 +219,7 @@ export async function getDocStats(): Promise<DocStats> {
 }
 
 export async function generateDocNumber(type: DocType): Promise<string> {
-  const PREFIX = { invoice: 'INV', quote: 'QT', credit_note: 'CR', billing_note: 'BN', payment_note: 'PN', booking_note: 'RES' }[type];
+  const PREFIX = { invoice: 'INV', quote: 'QT', credit_note: 'CR', billing_note: 'BN', payment_note: 'PN', booking_note: 'RES', delivery_note: 'DN' }[type];
   const year    = new Date().getFullYear();
   const pattern = new RegExp(`^${PREFIX}-${year}-`);
   const last    = await FinancialDocument.findOne({ docNumber: pattern }).sort({ docNumber: -1 }).lean() as { docNumber: string } | null;

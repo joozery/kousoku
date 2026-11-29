@@ -12,6 +12,8 @@ import type { StockItem, MovementRow, WarehouseStats } from '@/lib/warehouse';
 import { receiveStock, disburseStock, adjustStock, lookupPOItems, moveStockBulk, getProductMovements } from '@/app/actions/warehouse';
 import { DatePicker } from "@/components/ui/date-picker";
 
+const MIN_STOCK_UI = 8; // ต้องตรงกับ MIN_STOCK ใน lib/warehouse
+
 // ── helpers ───────────────────────────────────────────────────────────────────
 
 function fmtDate(iso: string) {
@@ -249,7 +251,7 @@ function MoveModal({
                     onClick={handlePullFromPO}
                     disabled={!refNo.trim() || poLookupPending}
                     title="ดึงรายการสินค้าจากใบสั่งซื้อเลขนี้"
-                    className="shrink-0 px-3 py-2 rounded-md border border-[#008a44] text-xs font-bold text-[#008a44] hover:bg-green-50 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
+                    className="shrink-0 px-3 py-2 rounded-md border border-green-600 text-xs font-bold text-green-600 hover:bg-green-50 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
                   >
                     {poLookupPending ? 'กำลังค้นหา...' : 'ดึงจาก PO'}
                   </button>
@@ -379,7 +381,7 @@ function ProductHistoryModal({
       <div className="relative bg-white rounded-md shadow-2xl w-full max-w-3xl mx-4 max-h-[85vh] flex flex-col">
         <div className="flex items-center justify-between p-5 border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <img src={product.image} alt={product.label} className="w-10 h-10 object-contain rounded-md shrink-0" />
+            <img src={product.image} alt={product.label} className="w-11 h-11 object-contain rounded-lg border border-slate-100 bg-white shrink-0" />
             <div>
               <h2 className="text-base font-black text-slate-900">{product.label}</h2>
               <p className="text-xs text-slate-400 mt-0.5">
@@ -398,13 +400,13 @@ function ProductHistoryModal({
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="ค้นหาเลข INV/PO, ชื่อลูกค้า/ผู้ขาย, หมายเหตุ..."
-              className="w-full pl-8 pr-3 py-2 rounded-md border border-slate-200 text-sm focus:outline-none focus:border-[#008a44]"
+              className="w-full pl-8 pr-3 py-2 rounded-md border border-slate-200 text-sm focus:outline-none focus:border-green-600"
             />
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            <DatePicker value={dateFrom} onChange={e => setDateFrom(e.target.value)} title="ตั้งแต่วันที่" className="px-2.5 py-2 rounded-md border border-slate-200 text-xs text-slate-600 focus:outline-none focus:border-[#008a44]" />
+            <DatePicker value={dateFrom} onChange={e => setDateFrom(e.target.value)} title="ตั้งแต่วันที่" className="px-2.5 py-2 rounded-md border border-slate-200 text-xs text-slate-600 focus:outline-none focus:border-green-600" />
             <span className="text-slate-300 text-xs">—</span>
-            <DatePicker value={dateTo} onChange={e => setDateTo(e.target.value)} title="ถึงวันที่" className="px-2.5 py-2 rounded-md border border-slate-200 text-xs text-slate-600 focus:outline-none focus:border-[#008a44]" />
+            <DatePicker value={dateTo} onChange={e => setDateTo(e.target.value)} title="ถึงวันที่" className="px-2.5 py-2 rounded-md border border-slate-200 text-xs text-slate-600 focus:outline-none focus:border-green-600" />
             {(search || dateFrom || dateTo) && (
               <button
                 onClick={() => { setSearch(''); setDateFrom(''); setDateTo(''); }}
@@ -424,7 +426,7 @@ function ProductHistoryModal({
                 <th className="text-left px-5 py-3">เวลา</th>
                 <th className="text-left px-4 py-3">ประเภท</th>
                 <th className="text-center px-4 py-3">จำนวน</th>
-                <th className="text-center px-4 py-3">คงเหลือ</th>
+                <th className="text-center px-4 py-3 whitespace-nowrap">คงเหลือ</th>
                 <th className="text-left px-4 py-3">ใบ INV / PO</th>
                 <th className="text-left px-5 py-3">ลูกค้า / ผู้ขาย</th>
               </tr>
@@ -447,14 +449,14 @@ function ProductHistoryModal({
                   <td className="px-5 py-3.5 text-slate-400 whitespace-nowrap text-xs">{fmtDate(m.date)}</td>
                   <td className="px-4 py-3.5">
                     {m.type === 'in'
-                      ? <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-1 rounded-full"><ArrowDownCircle size={11} />รับเข้า</span>
+                      ? <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-full whitespace-nowrap"><ArrowDownCircle size={11} />รับเข้า</span>
                       : m.type === 'out'
-                      ? <span className="inline-flex items-center gap-1 text-xs font-bold text-green-700 bg-green-100 px-2 py-1 rounded-full"><ArrowUpCircle size={11} />เบิกออก</span>
-                      : <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 bg-slate-100 px-2 py-1 rounded-full"><SlidersHorizontal size={11} />ปรับสต๊อก</span>
+                      ? <span className="inline-flex items-center gap-1 text-xs font-bold text-rose-700 bg-rose-50 px-2 py-1 rounded-full"><ArrowUpCircle size={11} />เบิกออก</span>
+                      : <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 bg-slate-100 px-2 py-1 rounded-full whitespace-nowrap"><SlidersHorizontal size={11} />ปรับสต๊อก</span>
                     }
                   </td>
                   <td className="px-4 py-3.5 text-center">
-                    <span className={`font-black text-sm ${m.type === 'in' ? 'text-emerald-600' : m.type === 'out' ? 'text-green-700' : 'text-slate-600'}`}>
+                    <span className={`font-black text-sm ${m.type === 'in' ? 'text-emerald-600' : m.type === 'out' ? 'text-rose-600' : 'text-slate-600'}`}>
                       {m.type === 'in' ? '+' : m.type === 'out' ? '-' : '→'}{m.qty}
                     </span>
                   </td>
@@ -481,6 +483,28 @@ function ProductHistoryModal({
           <p className="text-xs text-slate-400">{rows.length} รายการ</p>
           <button onClick={onClose} className="px-5 py-2 rounded-md text-sm font-semibold text-slate-600 border border-slate-200 hover:bg-slate-50">ปิด</button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function Pager({ page, setPage, total, pageSize }: { page: number; setPage: (n: number) => void; total: number; pageSize: number }) {
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const to = Math.min(page * pageSize, total);
+  const nums = [page - 1, page, page + 1].filter(n => n >= 1 && n <= totalPages);
+  const btn = 'h-9 min-w-9 px-2 flex items-center justify-center rounded-lg border text-[13px] font-semibold transition-colors';
+  return (
+    <div className="px-4 py-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p className="text-xs text-slate-500">แสดง {from}-{to} จาก {total.toLocaleString()} รายการ</p>
+      <div className="flex items-center gap-1">
+        <button onClick={() => setPage(Math.max(1, page - 1))} disabled={page === 1} className={`${btn} border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-40`}>ก่อนหน้า</button>
+        {nums[0] > 1 && <><button onClick={() => setPage(1)} className={`${btn} border-slate-200 text-slate-600 hover:bg-slate-50`}>1</button>{nums[0] > 2 && <span className="px-1 text-slate-300">…</span>}</>}
+        {nums.map(n => (
+          <button key={n} onClick={() => setPage(n)} className={`${btn} ${n === page ? 'bg-green-600 border-green-600 text-white' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>{n}</button>
+        ))}
+        {nums[nums.length - 1] < totalPages && <>{nums[nums.length - 1] < totalPages - 1 && <span className="px-1 text-slate-300">…</span>}<button onClick={() => setPage(totalPages)} className={`${btn} border-slate-200 text-slate-600 hover:bg-slate-50`}>{totalPages}</button></>}
+        <button onClick={() => setPage(Math.min(totalPages, page + 1))} disabled={page === totalPages} className={`${btn} border-slate-200 text-slate-500 hover:bg-slate-50 disabled:opacity-40`}>ถัดไป</button>
       </div>
     </div>
   );
@@ -523,46 +547,42 @@ function StockTable({ items, onAdjust, onHistory }: { items: StockItem[]; onAdju
     setPage(1);
   };
 
-  const totalPages = Math.ceil(filtered.length / pageSize) || 1;
   const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-4 border-b border-slate-100 flex flex-col md:flex-row gap-3 items-center">
+      <div className="p-4 border-b border-slate-100 flex flex-col md:flex-row gap-3 md:items-center">
         <div className="relative flex-1 w-full">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             value={search}
             onChange={e => { setSearch(e.target.value); setPage(1); }}
-            placeholder="ค้นหาสินค้า, SKU, บาร์โค้ด..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-md border border-slate-200 text-[13px] text-slate-700 focus:outline-none focus:border-[#008a44] transition-colors"
+            placeholder="ค้นหาสินค้า, ยี่ห้อ, รุ่น, ขนาด..."
+            className="w-full h-10 pl-10 pr-4 rounded-lg border border-slate-200 bg-white text-sm text-slate-700 focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/10 transition-colors placeholder:text-slate-400"
           />
         </div>
-        <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0 hide-scrollbar shrink-0">
-          <button
-            onClick={() => { setFilter('all'); setPage(1); }}
-            className={`px-5 py-2.5 rounded-md text-[13px] font-bold whitespace-nowrap transition-colors ${filter === 'all' ? 'bg-[#008a44] text-white shadow-sm ' : 'bg-slate-50 text-slate-500 hover:bg-slate-100'}`}
-          >
-            ทั้งหมด
-          </button>
-          <button
-            onClick={() => { setFilter('low'); setPage(1); }}
-            className={`px-4 py-2.5 rounded-md text-[13px] font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${filter === 'low' ? 'bg-[#008a44] text-white shadow-sm ' : 'bg-slate-50 text-slate-500 hover:bg-slate-100'}`}
-          >
-            <span className={`text-xs ${filter === 'low' ? 'text-white/80' : 'text-slate-400'}`}>{lowCount}</span> ใกล้หมด
-          </button>
-          <button
-            onClick={() => { setFilter('ok'); setPage(1); }}
-            className={`px-5 py-2.5 rounded-md text-[13px] font-bold whitespace-nowrap transition-colors ${filter === 'ok' ? 'bg-[#008a44] text-white shadow-sm ' : 'bg-slate-50 text-slate-500 hover:bg-slate-100'}`}
-          >
-            ปกติ
-          </button>
-          {/* Sort by stock */}
+        <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto hide-scrollbar shrink-0">
+          <div className="inline-flex p-1 rounded-xl bg-slate-100 gap-0.5">
+            {([
+              { key: 'all', label: 'ทั้งหมด', count: items.length },
+              { key: 'low', label: 'ใกล้หมด', count: lowCount },
+              { key: 'ok',  label: 'ปกติ',    count: items.length - lowCount },
+            ] as const).map(t => (
+              <button
+                key={t.key}
+                onClick={() => { setFilter(t.key); setPage(1); }}
+                className={`h-8 px-3 rounded-lg text-[13px] font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 ${filter === t.key ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+              >
+                {t.label}
+                <span className={`text-[11px] px-1.5 rounded-full ${filter === t.key ? (t.key === 'low' && t.count > 0 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600') : 'text-slate-400'}`}>{t.count}</span>
+              </button>
+            ))}
+          </div>
           <button
             onClick={cycleStockSort}
             title={stockSort === 'none' ? 'เรียงตามสต๊อก' : stockSort === 'desc' ? 'มากไปน้อย (คลิกเพื่อสลับ)' : 'น้อยไปมาก (คลิกเพื่อล้าง)'}
-            className={`flex items-center gap-1.5 px-4 py-2.5 rounded-md text-[13px] font-bold whitespace-nowrap transition-colors ${
-              stockSort !== 'none' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-50 text-slate-500 hover:bg-slate-100'
+            className={`h-10 inline-flex items-center gap-1.5 px-3 rounded-lg border text-[13px] font-semibold whitespace-nowrap transition-colors ${
+              stockSort !== 'none' ? 'border-green-600 bg-green-50 text-green-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
             }`}
           >
             <ArrowUpDown size={14} className={`transition-transform ${stockSort === 'asc' ? 'rotate-180' : ''}`} />
@@ -571,15 +591,15 @@ function StockTable({ items, onAdjust, onHistory }: { items: StockItem[]; onAdju
         </div>
       </div>
       <div className="overflow-x-auto flex-1">
-        <table className="w-full text-sm">
+        <table className="w-full text-sm min-w-[720px]">
           <thead>
-            <tr className="text-[12px] text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200 bg-slate-50">
+            <tr className="text-xs text-slate-500 font-semibold border-b border-slate-100 bg-slate-50/70 whitespace-nowrap">
               <th className="text-left px-5 py-4">สินค้า</th>
               <th className="text-center px-5 py-4">
                 <button
                   onClick={cycleStockSort}
-                  className={`inline-flex items-center gap-1 transition-colors hover:text-indigo-600 ${
-                    stockSort !== 'none' ? 'text-indigo-600' : ''
+                  className={`inline-flex items-center gap-1 transition-colors hover:text-green-700 ${
+                    stockSort !== 'none' ? 'text-green-700' : ''
                   }`}
                   title="คลิกเพื่อเรียงตามสต๊อก"
                 >
@@ -588,12 +608,12 @@ function StockTable({ items, onAdjust, onHistory }: { items: StockItem[]; onAdju
                 </button>
               </th>
               <th className="text-right px-5 py-4">ราคาทุน</th>
-              <th className="text-center px-5 py-4">มูลค่า</th>
+              <th className="text-right px-5 py-4">มูลค่า</th>
               <th className="text-center px-5 py-4">สถานะ</th>
               <th className="text-center px-5 py-4">จัดการ</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-50/80">
+          <tbody className="divide-y divide-slate-100">
             {paginated.length === 0 ? (
               <tr><td colSpan={6} className="text-center py-12 text-slate-400">ไม่พบสินค้า</td></tr>
             ) : paginated.map(p => (
@@ -611,37 +631,37 @@ function StockTable({ items, onAdjust, onHistory }: { items: StockItem[]; onAdju
                         {p.brandLogo && (
                           <img src={p.brandLogo} alt={p.brand} className="h-3.5 w-auto object-contain" title={p.brand} />
                         )}
-                        <span className="font-bold text-slate-800 text-[13px] uppercase group-hover/name:text-[#008a44] group-hover/name:underline underline-offset-2 transition-colors">{p.brand}</span>
-                        <span className="font-bold text-slate-700 text-[13px] uppercase group-hover/name:text-[#008a44] group-hover/name:underline underline-offset-2 transition-colors">{p.model}</span>
+                        <span className="font-bold text-slate-800 text-[13px] uppercase group-hover/name:text-green-600 group-hover/name:underline underline-offset-2 transition-colors">{p.brand}</span>
+                        <span className="font-bold text-slate-700 text-[13px] uppercase group-hover/name:text-green-600 group-hover/name:underline underline-offset-2 transition-colors">{p.model}</span>
                       </div>
-                      <p className="text-[12px] text-[#008a44] font-medium">{p.size}</p>
+                      <p className="text-[12px] text-green-600 font-medium">{p.size}</p>
                     </div>
                   </button>
                 </td>
-                <td className="px-5 py-4 text-center">
+                <td className="px-4 py-4 text-center whitespace-nowrap">
                   <span className={`text-[13px] font-bold ${p.stock <= 0 ? 'text-red-500' : p.isLow ? 'text-amber-500' : 'text-slate-800'}`}>
                     {p.stock}
                   </span>
                   <span className="text-[12px] text-slate-400 ml-1.5 font-medium">ชิ้น</span>
                 </td>
-                <td className="px-5 py-4 text-right text-slate-500 font-semibold text-[13px]">฿{p.priceCash.toLocaleString()}</td>
-                <td className="px-5 py-4 text-center font-bold text-slate-700 text-[13px]">฿{p.stockValue.toLocaleString()}</td>
-                <td className="px-5 py-4 text-center">
+                <td className="px-4 py-4 text-right text-slate-500 font-semibold text-[13px] whitespace-nowrap">฿{p.priceCash.toLocaleString()}</td>
+                <td className="px-4 py-4 text-right font-bold text-slate-700 text-[13px] whitespace-nowrap">฿{p.stockValue.toLocaleString()}</td>
+                <td className="px-4 py-4 text-center whitespace-nowrap">
                   {p.stock < 0
                     ? <span className="inline-flex items-center justify-center min-w-[70px] text-[11px] font-bold px-2 py-1 rounded-full bg-red-100 text-red-600">ติดลบ (รอของ)</span>
                     : p.stock === 0
                     ? <span className="inline-flex items-center justify-center min-w-[70px] text-[11px] font-bold px-2 py-1 rounded-full bg-red-50 text-red-500">หมด</span>
                     : p.isLow
                     ? <span className="inline-flex items-center justify-center gap-1 min-w-[70px] text-[11px] font-bold px-2 py-1 rounded-full bg-amber-50 text-amber-600"><AlertTriangle size={10}/> ใกล้หมด</span>
-                    : <span className="inline-flex items-center justify-center min-w-[70px] text-[11px] font-bold px-2 py-1 rounded-full bg-slate-50 text-slate-500">ปกติ</span>
+                    : <span className="inline-flex items-center justify-center min-w-[70px] text-[11px] font-bold px-2 py-1 rounded-full bg-emerald-50 text-emerald-600">ปกติ</span>
                   }
                 </td>
-                <td className="px-5 py-4 text-center">
+                <td className="px-4 py-4 text-center">
                   <button
                     onClick={() => onAdjust(p.id)}
-                    className="text-[12px] font-bold text-slate-400 hover:text-[#008a44] transition-colors"
+                    className="inline-flex items-center gap-1 h-8 px-3 whitespace-nowrap rounded-lg border border-slate-200 text-[12px] font-semibold text-slate-600 hover:border-green-300 hover:bg-green-50 hover:text-green-700 transition-colors"
                   >
-                    ปรับสต็อก
+                    <SlidersHorizontal size={12} /> ปรับสต็อก
                   </button>
                 </td>
               </tr>
@@ -650,28 +670,7 @@ function StockTable({ items, onAdjust, onHistory }: { items: StockItem[]; onAdju
         </table>
       </div>
       
-      {/* Pagination */}
-      <div className="p-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="text-[12px] font-medium text-slate-400">
-          แสดง {(page - 1) * pageSize + 1}-{Math.min(page * pageSize, filtered.length)} จาก {filtered.length} รายการ
-        </div>
-        <div className="flex items-center gap-1">
-          <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="w-8 h-8 flex items-center justify-center rounded-md border border-slate-200 text-slate-400 hover:bg-slate-50 disabled:opacity-50 transition-colors">&lt;</button>
-          
-          <button className="w-8 h-8 flex items-center justify-center rounded-md bg-[#008a44] text-white font-bold text-[13px]">{page}</button>
-          {page < totalPages && <button onClick={() => setPage(page + 1)} className="w-8 h-8 flex items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors text-[13px] font-semibold">{page + 1}</button>}
-          {page + 1 < totalPages && <button onClick={() => setPage(page + 2)} className="w-8 h-8 flex items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors text-[13px] font-semibold">{page + 2}</button>}
-          
-          {totalPages > 3 && page + 2 < totalPages && <span className="px-2 text-slate-400 text-xs">...</span>}
-          {totalPages > 3 && page + 2 < totalPages && <button onClick={() => setPage(totalPages)} className="w-8 h-8 flex items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors text-[13px] font-semibold">{totalPages}</button>}
-          
-          <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="w-8 h-8 flex items-center justify-center rounded-md border border-slate-200 text-slate-400 hover:bg-slate-50 disabled:opacity-50 transition-colors">&gt;</button>
-        </div>
-        <div className="flex items-center gap-2 border border-slate-200 rounded-md px-3 py-2 hover:bg-slate-50 cursor-pointer transition-colors">
-          <span className="text-[12px] font-bold text-slate-500">10 / หน้า</span>
-          <ArrowDownCircle size={12} className="text-slate-400 opacity-50" />
-        </div>
-      </div>
+      <Pager page={page} setPage={setPage} total={filtered.length} pageSize={pageSize} />
     </div>
   );
 }
@@ -703,7 +702,6 @@ function MovementLog({ movements, onHistory }: { movements: MovementRow[]; onHis
     });
   }, [movements, search, dateFrom, dateTo]);
 
-  const totalPages = Math.ceil(filtered.length / pageSize) || 1;
   const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   return (
@@ -715,13 +713,13 @@ function MovementLog({ movements, onHistory }: { movements: MovementRow[]; onHis
             value={search}
             onChange={e => { setSearch(e.target.value); setPage(1); }}
             placeholder="ค้นหาสินค้า, เลขอ้างอิง, ชื่อลูกค้า..."
-            className="w-full pl-8 pr-4 py-2.5 rounded-md border border-slate-200 text-sm focus:outline-none focus:border-[#008a44]"
+            className="w-full h-10 pl-9 pr-4 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/10 placeholder:text-slate-400"
           />
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
-          <DatePicker value={dateFrom} onChange={e => { setDateFrom(e.target.value); setPage(1); }} title="ตั้งแต่วันที่" className="px-2.5 py-2 rounded-md border border-slate-200 text-xs text-slate-600 focus:outline-none focus:border-[#008a44]" />
+          <DatePicker value={dateFrom} onChange={e => { setDateFrom(e.target.value); setPage(1); }} title="ตั้งแต่วันที่" className="px-2.5 py-2 rounded-md border border-slate-200 text-xs text-slate-600 focus:outline-none focus:border-green-600" />
           <span className="text-slate-300 text-xs">—</span>
-          <DatePicker value={dateTo} onChange={e => { setDateTo(e.target.value); setPage(1); }} title="ถึงวันที่" className="px-2.5 py-2 rounded-md border border-slate-200 text-xs text-slate-600 focus:outline-none focus:border-[#008a44]" />
+          <DatePicker value={dateTo} onChange={e => { setDateTo(e.target.value); setPage(1); }} title="ถึงวันที่" className="px-2.5 py-2 rounded-md border border-slate-200 text-xs text-slate-600 focus:outline-none focus:border-green-600" />
           {(search || dateFrom || dateTo) && (
             <button
               onClick={() => { setSearch(''); setDateFrom(''); setDateTo(''); setPage(1); }}
@@ -736,16 +734,16 @@ function MovementLog({ movements, onHistory }: { movements: MovementRow[]; onHis
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-xs text-slate-400 font-semibold uppercase tracking-wider border-b border-slate-100 bg-slate-50">
+            <tr className="text-xs text-slate-500 font-semibold border-b border-slate-100 bg-slate-50/70">
               <th className="text-left px-4 py-3">เวลา</th>
               <th className="text-left px-4 py-3">ประเภท</th>
               <th className="text-left px-4 py-3">สินค้า</th>
               <th className="text-center px-4 py-3">จำนวน</th>
-              <th className="text-center px-4 py-3">คงเหลือ</th>
+              <th className="text-center px-4 py-3 whitespace-nowrap">คงเหลือ</th>
               <th className="text-left px-4 py-3">อ้างอิง</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-50">
+          <tbody className="divide-y divide-slate-100">
             {paginated.length === 0 ? (
               <tr>
                 <td colSpan={6} className="text-center py-12 text-slate-400">
@@ -759,8 +757,8 @@ function MovementLog({ movements, onHistory }: { movements: MovementRow[]; onHis
                   {m.type === 'in'
                     ? <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-1 rounded-full"><ArrowDownCircle size={11} />รับเข้า</span>
                     : m.type === 'out'
-                    ? <span className="inline-flex items-center gap-1 text-xs font-bold text-green-700 bg-green-100 px-2 py-1 rounded-full"><ArrowUpCircle size={11} />เบิกออก</span>
-                    : <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 bg-slate-100 px-2 py-1 rounded-full"><SlidersHorizontal size={11} />ปรับสต๊อก</span>
+                    ? <span className="inline-flex items-center gap-1 text-xs font-bold text-rose-700 bg-rose-50 px-2 py-1 rounded-full whitespace-nowrap"><ArrowUpCircle size={11} />เบิกออก</span>
+                    : <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-600 bg-slate-100 px-2 py-1 rounded-full whitespace-nowrap"><SlidersHorizontal size={11} />ปรับสต๊อก</span>
                   }
                 </td>
                 <td className="px-4 py-3.5">
@@ -768,7 +766,7 @@ function MovementLog({ movements, onHistory }: { movements: MovementRow[]; onHis
                     type="button"
                     onClick={() => onHistory(m.productId)}
                     title="ดูประวัติ ซื้อ-ขาย (INV/PO)"
-                    className="font-medium text-slate-800 text-xs leading-snug text-left hover:text-[#008a44] hover:underline underline-offset-2 transition-colors"
+                    className="font-medium text-slate-800 text-xs leading-snug text-left hover:text-green-700 hover:underline underline-offset-2 transition-colors"
                   >
                     {m.productName}
                   </button>
@@ -800,28 +798,7 @@ function MovementLog({ movements, onHistory }: { movements: MovementRow[]; onHis
         </table>
       </div>
 
-      {/* Pagination */}
-      <div className="p-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="text-[12px] font-medium text-slate-400">
-          แสดง {(page - 1) * pageSize + 1}-{Math.min(page * pageSize, filtered.length)} จาก {filtered.length} รายการ
-        </div>
-        <div className="flex items-center gap-1">
-          <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="w-8 h-8 flex items-center justify-center rounded-md border border-slate-200 text-slate-400 hover:bg-slate-50 disabled:opacity-50 transition-colors">&lt;</button>
-          
-          <button className="w-8 h-8 flex items-center justify-center rounded-md bg-[#008a44] text-white font-bold text-[13px]">{page}</button>
-          {page < totalPages && <button onClick={() => setPage(page + 1)} className="w-8 h-8 flex items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors text-[13px] font-semibold">{page + 1}</button>}
-          {page + 1 < totalPages && <button onClick={() => setPage(page + 2)} className="w-8 h-8 flex items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors text-[13px] font-semibold">{page + 2}</button>}
-          
-          {totalPages > 3 && page + 2 < totalPages && <span className="px-2 text-slate-400 text-xs">...</span>}
-          {totalPages > 3 && page + 2 < totalPages && <button onClick={() => setPage(totalPages)} className="w-8 h-8 flex items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors text-[13px] font-semibold">{totalPages}</button>}
-          
-          <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="w-8 h-8 flex items-center justify-center rounded-md border border-slate-200 text-slate-400 hover:bg-slate-50 disabled:opacity-50 transition-colors">&gt;</button>
-        </div>
-        <div className="flex items-center gap-2 border border-slate-200 rounded-md px-3 py-2 hover:bg-slate-50 cursor-pointer transition-colors">
-          <span className="text-[12px] font-bold text-slate-500">10 / หน้า</span>
-          <ArrowDownCircle size={12} className="text-slate-400 opacity-50" />
-        </div>
-      </div>
+      <Pager page={page} setPage={setPage} total={filtered.length} pageSize={pageSize} />
     </div>
   );
 }
@@ -874,13 +851,13 @@ export function WarehouseClient({
             )}
             <button
               onClick={() => setModal('in')}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-md border border-[#008a44] text-[13px] font-bold text-[#008a44] hover:bg-green-50 transition-colors"
+              className="h-10 inline-flex items-center gap-2 px-4 rounded-lg border border-green-600 bg-white text-[13px] font-bold text-green-700 hover:bg-green-50 transition-colors"
             >
               <ArrowDownCircle size={16} /> รับสินค้าเข้า
             </button>
             <button
               onClick={() => setModal('out')}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#008a44] text-[13px] font-bold text-white hover:bg-[#007339] transition-colors shadow-sm "
+              className="h-10 inline-flex items-center gap-2 px-4 rounded-lg bg-green-600 text-[13px] font-bold text-white hover:bg-green-700 transition-colors"
             >
               <ArrowUpCircle size={16} /> เบิกสินค้าออก
             </button>
@@ -888,33 +865,30 @@ export function WarehouseClient({
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm mb-6 grid grid-cols-2 md:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-slate-100">
           {[
-            { label: 'มูลค่าสต๊อกรวม', value: `฿${stats.totalValue.toLocaleString()}`, sub: `${stats.totalItems.toLocaleString()} ชิ้น`, color: 'text-slate-800', icon: <Package size={18} className="text-emerald-600" />, bg: 'bg-emerald-50' },
-            { label: 'สินค้าทั้งหมด',   value: String(stats.totalItems), sub: `< 8 ชิ้น`, color: 'text-slate-800', icon: <Tag size={18} className="text-blue-600" />, bg: 'bg-blue-50' },
-            { label: 'รับเข้าวันนี้',   value: `+${stats.todayIn}`,  sub: '0 ชิ้น', color: 'text-emerald-600', icon: <Download size={18} className="text-emerald-600" />, bg: 'bg-emerald-50' },
-            { label: 'เบิกออกวันนี้',   value: `-${stats.todayOut}`, sub: '0 ชิ้น', color: 'text-rose-600', icon: <Upload size={18} className="text-rose-600" />, bg: 'bg-rose-50' },
-            { label: 'คงเหลือสุทธิ',    value: stats.todayIn - stats.todayOut >= 0 ? `+${stats.todayIn - stats.todayOut}` : String(stats.todayIn - stats.todayOut), sub: 'วันนี้', color: 'text-slate-800', icon: <TrendingUp size={18} className="text-indigo-600" />, bg: 'bg-indigo-50' },
-          ].map(s => (
-            <div key={s.label} className="bg-white rounded-md border border-slate-100 p-5 flex items-center justify-between shadow-[0_1px_3px_rgb(0,0,0,0.01)] hover:shadow-md transition-shadow">
-              <div>
-                <p className="text-[12px] text-slate-400 font-bold">{s.label}</p>
-                <p className={`text-xl font-black mt-1.5 ${s.color}`}>{s.value}</p>
-                <p className="text-[11px] text-slate-400 mt-1 font-medium">{s.sub}</p>
-              </div>
-              <div className={`w-12 h-12 rounded-md flex items-center justify-center shrink-0 ${s.bg}`}>
-                {s.icon}
+            { label: 'มูลค่าสต๊อกรวม', value: `฿${stats.totalValue.toLocaleString()}`, tone: 'bg-emerald-50 text-emerald-600', icon: <Package size={18} /> },
+            { label: 'จำนวนสินค้าในคลัง', value: `${stats.totalItems.toLocaleString()} ชิ้น`, tone: 'bg-blue-50 text-blue-600', icon: <Tag size={18} /> },
+            { label: 'รับเข้าวันนี้', value: `+${stats.todayIn.toLocaleString()}`, tone: 'bg-emerald-50 text-emerald-600', icon: <Download size={18} /> },
+            { label: 'เบิกออกวันนี้', value: `-${stats.todayOut.toLocaleString()}`, tone: 'bg-rose-50 text-rose-600', icon: <Upload size={18} /> },
+            { label: 'ใกล้หมด / หมด', value: `${stats.lowStockCount.toLocaleString()} รายการ`, tone: 'bg-amber-50 text-amber-600', icon: <AlertTriangle size={18} /> },
+          ].map(st => (
+            <div key={st.label} className="flex items-center gap-3 p-4 md:p-5 min-w-0">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${st.tone}`}>{st.icon}</div>
+              <div className="min-w-0">
+                <p className="text-lg font-black text-slate-900 leading-tight truncate">{st.value}</p>
+                <p className="text-xs text-slate-500 mt-0.5 truncate">{st.label}</p>
               </div>
             </div>
           ))}
         </div>
 
         {/* Main content */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_300px] gap-6">
           {/* Left: Tabs */}
-          <div className="lg:col-span-2 bg-white rounded-md border border-slate-100 overflow-hidden shadow-sm flex flex-col">
+          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col self-start">
             {/* Tab bar */}
-            <div className="flex border-b border-slate-100 px-2 pt-2">
+            <div className="flex border-b border-slate-100 px-3">
               {([
                 { key: 'stock',     label: `สต๊อกสินค้า (${stockItems.length})` },
                 { key: 'movements', label: `ประวัติการเคลื่อนไหว (${movements.length})` },
@@ -922,9 +896,9 @@ export function WarehouseClient({
                 <button
                   key={t.key}
                   onClick={() => setTab(t.key)}
-                  className={`px-6 py-4 text-[14px] font-bold transition-colors border-b-2 ${
+                  className={`px-4 py-3.5 text-[14px] font-bold transition-colors border-b-2 -mb-px ${
                     tab === t.key
-                      ? 'border-[#008a44] text-[#008a44]'
+                      ? 'border-green-600 text-green-700'
                       : 'border-transparent text-slate-400 hover:text-slate-600'
                   }`}
                 >
@@ -942,15 +916,15 @@ export function WarehouseClient({
           {/* Right sidebar */}
           <div className="space-y-5">
             {/* Low stock */}
-            <div className="bg-white rounded-md border border-slate-100 p-6 shadow-sm">
-              <div className="flex items-center gap-2 mb-6">
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div className="flex items-center gap-2 mb-5">
                 <AlertTriangle size={18} className="text-amber-500" />
                 <h2 className="font-bold text-slate-800 text-[15px]">สินค้าใกล้หมด</h2>
                 {lowItems.length > 0 && (
-                  <span className="ml-auto text-xs font-bold bg-amber-50 text-amber-600 px-3 py-1 rounded-md">{lowItems.length}</span>
+                  <span className="ml-auto text-xs font-bold bg-amber-50 text-amber-600 px-2.5 py-1 rounded-full">{lowItems.length}</span>
                 )}
               </div>
-              <div className="space-y-6 max-h-[440px] overflow-y-auto pr-2 custom-scrollbar">
+              <div className="space-y-5 max-h-[440px] overflow-y-auto pr-2 custom-scrollbar">
                 {lowItems.length === 0 ? (
                   <div className="flex items-center gap-2 text-xs text-emerald-600 font-medium">
                     <CheckCircle size={14} /> สต๊อกครบทุกรายการ
@@ -963,14 +937,14 @@ export function WarehouseClient({
                         <p className={`text-[14px] font-black ${item.stock <= 0 ? 'text-red-500' : 'text-amber-500'}`}>
                           {item.stock} <span className="text-[12px] font-bold text-slate-400">ชิ้น</span>
                         </p>
-                        <p className="text-[11px] text-slate-400 mt-0.5 font-medium">ขั้นต่ำ 8</p>
+                        <p className="text-[11px] text-slate-400 mt-0.5 font-medium">ขั้นต่ำ {MIN_STOCK_UI}</p>
                       </div>
                     </div>
                     {/* Progress bar */}
                     <div className={`h-1.5 w-full rounded-full ${item.stock <= 0 ? 'bg-red-50' : 'bg-amber-50'}`}>
                       <div
                         className={`h-1.5 rounded-full ${item.stock <= 0 ? 'bg-red-400' : 'bg-amber-400'}`}
-                        style={{ width: `${Math.max(0, Math.min((item.stock / 8) * 100, 100))}%` }}
+                        style={{ width: `${Math.max(0, Math.min((item.stock / MIN_STOCK_UI) * 100, 100))}%` }}
                       />
                     </div>
                   </div>
@@ -979,32 +953,24 @@ export function WarehouseClient({
             </div>
 
             {/* Today summary */}
-            <div className="bg-white rounded-md border border-slate-100 p-6 shadow-sm relative overflow-hidden">
-              <div className="flex items-center gap-2 mb-5 relative z-10">
-                <Package size={18} className="text-slate-400" />
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+              <div className="flex items-center gap-2 mb-4">
+                <TrendingUp size={18} className="text-slate-400" />
                 <h3 className="font-bold text-slate-800 text-[15px]">สรุปสต๊อกวันนี้</h3>
               </div>
-              
-              <div className="space-y-3.5 relative z-10 w-[70%]">
+              <div className="space-y-3">
                 <div className="flex justify-between items-center">
-                  <span className="text-[13px] font-medium text-slate-500">รับเข้าทั้งหมด</span>
-                  <span className="text-[13px] font-bold text-[#008a44]">+{stats.todayIn} ชิ้น</span>
+                  <span className="text-[13px] text-slate-500">รับเข้าทั้งหมด</span>
+                  <span className="text-[13px] font-bold text-emerald-600">+{stats.todayIn.toLocaleString()} ชิ้น</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-[13px] font-medium text-slate-500">เบิกออกทั้งหมด</span>
-                  <span className="text-[13px] font-bold text-red-500">-{stats.todayOut} ชิ้น</span>
+                  <span className="text-[13px] text-slate-500">เบิกออกทั้งหมด</span>
+                  <span className="text-[13px] font-bold text-rose-600">-{stats.todayOut.toLocaleString()} ชิ้น</span>
                 </div>
-                <div className="flex justify-between items-center pt-3 border-t border-slate-50">
-                  <span className="text-[13px] font-medium text-slate-500">คงเหลือสุทธิ</span>
-                  <span className="text-[13px] font-bold text-[#008a44]">{stats.todayIn - stats.todayOut >= 0 ? '+' : ''}{stats.todayIn - stats.todayOut} ชิ้น</span>
+                <div className="flex justify-between items-center pt-3 border-t border-slate-100">
+                  <span className="text-[13px] font-semibold text-slate-600">คงเหลือสุทธิ</span>
+                  <span className="text-[14px] font-black text-slate-900">{stats.todayIn - stats.todayOut >= 0 ? '+' : ''}{(stats.todayIn - stats.todayOut).toLocaleString()} ชิ้น</span>
                 </div>
-              </div>
-              
-              {/* Fake wave graphic on the right */}
-              <div className="absolute -right-2 bottom-0 w-1/2 h-full pointer-events-none flex items-end justify-end">
-                <svg viewBox="0 0 100 50" className="w-full h-20 text-[#008a44] opacity-[0.25]" preserveAspectRatio="none">
-                  <path d="M0,40 Q10,20 20,30 T40,25 T60,10 T80,35 T100,15 L100,50 L0,50 Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
               </div>
             </div>
           </div>

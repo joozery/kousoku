@@ -47,12 +47,7 @@ export type OrderBooking = {
 };
 
 // รวมทุก Booking (ต่อรายการสินค้า) ในตะกร้าเดียวกันเป็น "ออเดอร์เดียว" — ยอดมัดจำ/ยอดคงเหลือรวม ชำระทีเดียวจบ
-export async function getBookingsByOrderRef(orderRef: string): Promise<OrderBooking | null> {
-  await connectDB();
-  const { Booking } = await import('@/models/Booking');
-  const docs = await Booking.find({ orderRef }).lean() as Record<string, unknown>[];
-  if (docs.length === 0) return null;
-
+function buildOrderBooking(orderRef: string, docs: Record<string, unknown>[]): OrderBooking {
   const items = docs.map((d) => {
     const productPrice = d.productPrice as number;
     const quantity = d.quantity as number;
@@ -99,6 +94,29 @@ export async function getBookingsByOrderRef(orderRef: string): Promise<OrderBook
     balanceVerifyNote,
     balanceSlipUrl,
   };
+}
+
+export async function getBookingsByOrderRef(orderRef: string): Promise<OrderBooking | null> {
+  const map = await getBookingsByOrderRefs([orderRef]);
+  return map[orderRef] ?? null;
+}
+
+// ดึงหลายออเดอร์ในคำสั่งเดียว ($in) — ใช้แทนการเรียก getBookingsByOrderRef วนทีละรายการ (N+1)
+export async function getBookingsByOrderRefs(orderRefs: string[]): Promise<Record<string, OrderBooking>> {
+  const refs = [...new Set(orderRefs.filter(Boolean))];
+  if (refs.length === 0) return {};
+  await connectDB();
+  const { Booking } = await import('@/models/Booking');
+  const docs = await Booking.find({ orderRef: { $in: refs } }).lean() as Record<string, unknown>[];
+  const grouped = new Map<string, Record<string, unknown>[]>();
+  for (const d of docs) {
+    const key = d.orderRef as string;
+    const list = grouped.get(key);
+    if (list) list.push(d); else grouped.set(key, [d]);
+  }
+  const result: Record<string, OrderBooking> = {};
+  for (const [ref, list] of grouped) result[ref] = buildOrderBooking(ref, list);
+  return result;
 }
 
 export type PaymentReviewRow = {

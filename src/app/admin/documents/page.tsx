@@ -1,5 +1,5 @@
 import { getDocuments, getDocStats } from '@/lib/documents';
-import { getBookingsByOrderRef, type OrderBooking } from '@/lib/payment-settings';
+import { getBookingsByOrderRefs } from '@/lib/payment-settings';
 import { getAllProductsAdmin } from '@/lib/products';
 import { DocumentsClient } from '@/components/admin/documents-client';
 
@@ -13,14 +13,8 @@ export default async function DocumentsPage() {
     getAllProductsAdmin(),
   ]);
 
-  // เอกสารที่มาจากการจอง (bookingRef) — ดึงสถานะมัดจำ/ยอดคงเหลือจริงจาก Booking มาโชว์คู่กัน
-  const uniqueBookingRefs = [...new Set(docs.map((d) => d.bookingRef).filter(Boolean))];
-  const bookingStatuses = await Promise.all(uniqueBookingRefs.map((ref) => getBookingsByOrderRef(ref)));
-  const bookingStatusMap = uniqueBookingRefs.reduce((map, ref, i) => {
-    const status = bookingStatuses[i];
-    if (status) map[ref] = status;
-    return map;
-  }, {} as Record<string, OrderBooking>);
+  // เอกสารที่มาจากการจอง (bookingRef) — ดึงสถานะมัดจำ/ยอดคงเหลือจริงจาก Booking มาโชว์คู่กัน (query เดียวทุกออเดอร์)
+  const bookingStatusMap = await getBookingsByOrderRefs(docs.map((d) => d.bookingRef));
 
   return <DocumentsClient initialDocs={docs} stats={stats} bookingStatusMap={bookingStatusMap} products={products} />;
 }

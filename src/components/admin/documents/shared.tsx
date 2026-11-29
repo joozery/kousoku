@@ -5,6 +5,7 @@ export const TYPE_LABEL: Record<string, string> = {
   billing_note: 'ใบแจ้งหนี้',
   payment_note: 'ใบรับชำระ',
   booking_note: 'ใบจอง',
+  delivery_note: 'ใบส่งสินค้า',
 };
 
 export const TYPE_STYLE: Record<string, string> = {
@@ -14,6 +15,7 @@ export const TYPE_STYLE: Record<string, string> = {
   billing_note: 'bg-amber-50 text-amber-700 border-amber-200/50',
   payment_note: 'bg-teal-50 text-teal-700 border-teal-200/50',
   booking_note: 'bg-rose-50 text-rose-700 border-rose-200/50',
+  delivery_note: 'bg-sky-50 text-sky-800 border-sky-200/60',
 };
 
 export const STATUS_LABEL: Record<string, string> = {

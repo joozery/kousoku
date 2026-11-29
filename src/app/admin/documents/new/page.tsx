@@ -8,6 +8,7 @@ const LEGACY_TYPE: Record<string, CreatableDocType> = {
   billing_note: 'billing_note',
   credit_note: 'credit_note',
   booking_note: 'booking_note',
+  delivery_note: 'delivery_note',
 };
 
 export default async function NewDocumentIndex({

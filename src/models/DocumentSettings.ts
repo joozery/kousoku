@@ -8,6 +8,7 @@ export interface IDocumentSettings {
   email: string;
   website: string;
   taxId: string;
+  branch: string;
   issuerName: string;
   issuerSignatureUrl: string;
   approverName: string;
@@ -32,6 +33,7 @@ const DocumentSettingsSchema = new Schema<IDocumentSettings>({
   email:                { type: String, default: '' },
   website:              { type: String, default: '' },
   taxId:                { type: String, default: '' },
+  branch:               { type: String, default: '' },
   issuerName:           { type: String, default: '' },
   issuerSignatureUrl:   { type: String, default: '' },
   approverName:         { type: String, default: '' },

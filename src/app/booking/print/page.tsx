@@ -14,6 +14,7 @@ const DOC_TYPE_PRINT_LABEL: Record<string, string> = {
   billing_note: 'ใบแจ้งหนี้',
   payment_note: 'ใบรับชำระ',
   booking_note: 'ใบจอง',
+  delivery_note: 'ใบส่งสินค้า',
 };
 
 const PAYMENT_LABEL: Record<string, string> = {

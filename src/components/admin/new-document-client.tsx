@@ -7,7 +7,7 @@ import {
   ArrowLeft, Plus, Trash2, Send, FileText,
   User, Phone, Mail, Hash, ChevronDown,
   AlertCircle, Receipt, FileEdit, FileMinus, FileClock, BookMarked,
-  Search, X, Building2, MapPin, UserPlus, Wrench, PackageSearch, HardHat, Banknote,
+  Search, X, Building2, MapPin, UserPlus, Wrench, PackageSearch, HardHat, Banknote, Truck,
 } from 'lucide-react';
 import { createDocument, updateDocument } from '@/app/actions/documents';
 import type { DocFormPayload } from '@/app/actions/documents';
@@ -33,6 +33,7 @@ const DOC_TYPES: { value: DocType; label: string; desc: string; icon: React.Reac
   { value: 'billing_note', label: 'ใบแจ้งหนี้',              desc: 'บิลเครดิต ออกก่อนรับเงิน รอลูกค้าชำระ (จ่ายเป็นงวดได้)', icon: <FileClock size={18} />, sel: { border: 'border-purple-500', bg: 'bg-purple-50', text: 'text-purple-700', icon: 'text-purple-600' } },
   { value: 'credit_note',  label: 'ใบลดหนี้',                desc: 'ลดยอดหนี้จากใบเสร็จที่ออกแล้ว',  icon: <FileMinus   size={18} />, sel: { border: 'border-rose-500', bg: 'bg-rose-50', text: 'text-rose-700', icon: 'text-rose-600' } },
   { value: 'booking_note', label: 'ใบจอง',                  desc: 'จองสินค้าล่วงหน้า รับมัดจำ นัดวันรับสินค้า', icon: <BookMarked size={18} />, sel: { border: 'border-amber-500', bg: 'bg-amber-50', text: 'text-amber-700', icon: 'text-amber-600' } },
+  { value: 'delivery_note', label: 'ใบส่งสินค้า',            desc: 'ใบส่งของให้ลูกค้า ให้ผู้รับเซ็นรับสินค้า (ไม่ตัดสต๊อก)', icon: <Truck size={18} />, sel: { border: 'border-sky-700', bg: 'bg-sky-50', text: 'text-sky-800', icon: 'text-sky-700' } },
   // ใบรับชำระออกอัตโนมัติจากการรับชำระใบแจ้งหนี้ — สร้างเองไม่ได้ แต่เปิดแก้ไขได้
   { value: 'payment_note', label: 'ใบรับชำระ',              desc: 'บันทึกการรับชำระของใบแจ้งหนี้',   icon: <Receipt size={18} />, editOnly: true, sel: { border: 'border-indigo-500', bg: 'bg-indigo-50', text: 'text-indigo-700', icon: 'text-indigo-600' } },
 ];
@@ -49,6 +50,8 @@ const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
 interface LineItem {
   key:           number;
   productId?:    string; // ผูกกับสินค้าในคลัง — ใบ INV/ใบแจ้งหนี้จะตัดสต๊อกอัตโนมัติ
+  itemCode?:     string;
+  unit?:         string;
   description:   string;
   qty:           number;
   unitPrice:     number;
@@ -66,7 +69,7 @@ export type DocPrefill = {
   customerAddress: string;
   customerTaxId:   string;
   customerBranch?: string;
-  items: { productId?: string; description: string; qty: number; unitPrice: number; discount: number; lineCostPrice?: number }[];
+  items: { productId?: string; itemCode?: string; unit?: string; description: string; qty: number; unitPrice: number; discount: number; lineCostPrice?: number }[];
   vatRate:       number;
   paymentMethod: PaymentMethod;
   technicianName?: string;
@@ -80,6 +83,15 @@ export type DocPrefill = {
   globalDiscount?:    number;
   withholdingTaxRate?: number;
   costPrice?:         number;
+  customerCode?:      string;
+  shippingAddress?:   string;
+  contactName?:       string;
+  deliveryDate?:      string;
+  customerPO?:        string;
+  productionOrder?:   string;
+  paymentTerms?:      string;
+  salesperson?:       string;
+  hidePrices?:        boolean;
 };
 
 // ใช้ตอนแก้ไขเอกสารที่มีอยู่แล้ว — แยกจาก prefill (ที่ใช้กับ flow "สร้างเอกสารอ้างอิงใบนี้") เพราะความหมายต่างกัน:
@@ -263,6 +275,17 @@ export function NewDocumentClient({
   const [note,            setNote]            = useState(prefill?.note ?? '');
   const [technicianName,  setTechnicianName]  = useState(prefill?.technicianName ?? '');
   const [showPaymentInfo, setShowPaymentInfo] = useState(prefill?.showPaymentInfo ?? false);
+  // ใบส่งสินค้า
+  const isDelivery = docType === 'delivery_note';
+  const [customerCode,    setCustomerCode]    = useState(prefill?.customerCode ?? '');
+  const [shippingAddress, setShippingAddress] = useState(prefill?.shippingAddress ?? '');
+  const [contactName,     setContactName]     = useState(prefill?.contactName ?? '');
+  const [deliveryDate,    setDeliveryDate]    = useState(prefill?.deliveryDate ?? today());
+  const [customerPO,      setCustomerPO]      = useState(prefill?.customerPO ?? '');
+  const [productionOrder, setProductionOrder] = useState(prefill?.productionOrder ?? '');
+  const [paymentTerms,    setPaymentTerms]    = useState(prefill?.paymentTerms ?? '');
+  const [salesperson,     setSalesperson]     = useState(prefill?.salesperson ?? '');
+  const [hidePrices,      setHidePrices]      = useState(prefill?.hidePrices ?? false);
 
   // error
   const [error, setError] = useState('');
@@ -342,8 +365,15 @@ export function NewDocumentClient({
         customerAddress: customerAddress.trim(),
         customerTaxId:   customerTaxId.trim(),
         customerBranch:  composeTaxBranch(branchType, branchCode),
+        ...(isDelivery ? {
+          customerCode: customerCode.trim(), shippingAddress: shippingAddress.trim(), contactName: contactName.trim(),
+          deliveryDate, customerPO: customerPO.trim(), productionOrder: productionOrder.trim(),
+          paymentTerms: paymentTerms.trim(), salesperson: salesperson.trim(), hidePrices,
+        } : {}),
         items: lines.map((l, idx) => ({
           productId:    l.productId,
+          itemCode:     l.itemCode?.trim() || undefined,
+          unit:         l.unit?.trim() || undefined,
           description:  l.description,
           qty:          l.qty,
           unitPrice:    l.unitPrice,
@@ -356,14 +386,14 @@ export function NewDocumentClient({
         vatRate:       vatMode === 'none' ? 0 : 7,
         vatAmount:     calc.vatAmount,
         grandTotal:    calc.grandTotal,
-        withholdingTaxRate: hasWithholding && typeof withholdingTaxRate === 'number' ? withholdingTaxRate : 0,
-        withholdingAmount:  calc.withholdingAmount,
-        paymentMethod,
+        withholdingTaxRate: !isDelivery && hasWithholding && typeof withholdingTaxRate === 'number' ? withholdingTaxRate : 0,
+        withholdingAmount:  isDelivery ? 0 : calc.withholdingAmount,
+        paymentMethod: isDelivery ? 'pending' : paymentMethod,
         technicianName: technicianName.trim(),
         depositAmount,
         costPrice: manualCostPrice ?? lines.reduce((sum, l) => sum + l.lineCostPrice * l.qty, 0),
         note:          note.trim(),
-        showPaymentInfo,
+        showPaymentInfo: isDelivery ? false : showPaymentInfo,
         dueDate,
         issuedDate,
         ...(prefill && !isEditMode ? { relatedDocId: prefill.sourceDocId, relatedDocNumber: prefill.sourceDocNumber } : {}),
@@ -487,10 +517,10 @@ export function NewDocumentClient({
                 <DatePicker value={issuedDate} onChange={e => setIssuedDate(e.target.value)} className={inputCls} />
               </div>
             </div>
-            {(docType === 'quote' || docType === 'billing_note' || docType === 'booking_note') && (
+            {(docType === 'quote' || docType === 'billing_note' || docType === 'booking_note' || isDelivery) && (
               <div>
                 <Label>
-                  {docType === 'billing_note' ? 'วันครบกำหนดชำระ'
+                  {docType === 'billing_note' || isDelivery ? 'วันครบกำหนดชำระ'
                     : docType === 'booking_note' ? 'วันนัดรับสินค้า / คาดว่าสินค้าจะถึง'
                     : 'วันหมดอายุ (ใบเสนอราคา)'}
                 </Label>
@@ -518,6 +548,43 @@ export function NewDocumentClient({
                 )}
               </div>
             )}
+            {isDelivery && (
+              <>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>วันที่ส่งสินค้า</Label>
+                    <DatePicker value={deliveryDate} onChange={e => setDeliveryDate(e.target.value)} className={inputCls} />
+                  </div>
+                  <div>
+                    <Label>พนักงานขาย</Label>
+                    <input value={salesperson} onChange={e => setSalesperson(e.target.value)} list="sales-people" placeholder="ชื่อพนักงานขาย" className={inputCls} />
+                    <datalist id="sales-people">{employees.map(emp => <option key={emp.id} value={emp.name} />)}</datalist>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>เลขที่ใบสั่งซื้อลูกค้า (Customer P/O)</Label>
+                    <input value={customerPO} onChange={e => setCustomerPO(e.target.value)} className={inputCls} />
+                  </div>
+                  <div>
+                    <Label>เลขที่ใบสั่งผลิต</Label>
+                    <input value={productionOrder} onChange={e => setProductionOrder(e.target.value)} className={inputCls} />
+                  </div>
+                </div>
+                <div>
+                  <Label>เงื่อนไขการชำระเงิน</Label>
+                  <input value={paymentTerms} onChange={e => setPaymentTerms(e.target.value)} placeholder="เช่น เครดิต 30 วัน / เงินสด" className={inputCls} />
+                </div>
+                <label className="flex items-start gap-2.5 px-3 py-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
+                  <input type="checkbox" checked={hidePrices} onChange={e => setHidePrices(e.target.checked)} className="mt-0.5 w-4 h-4 rounded border-slate-300 text-green-600 focus:ring-green-500" />
+                  <span>
+                    <span className="block text-sm font-semibold text-slate-700">ซ่อนราคา</span>
+                    <span className="block text-xs text-slate-400">พิมพ์เฉพาะรายการและจำนวน ไม่แสดงราคาต่อหน่วย/จำนวนเงิน</span>
+                  </span>
+                </label>
+              </>
+            )}
+            {!isDelivery && (
             <div>
               <Label>วิธีชำระเงิน</Label>
               <div className="relative">
@@ -527,6 +594,8 @@ export function NewDocumentClient({
                 <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
               </div>
             </div>
+            )}
+            {!isDelivery && (
             <div>
               <Label>ช่างผู้รับผิดชอบ</Label>
               <div className="relative">
@@ -555,11 +624,12 @@ export function NewDocumentClient({
                 <ChevronDown size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
               </div>
             </div>
+            )}
             <div>
               <Label>หมายเหตุ</Label>
               <textarea value={note} onChange={e => setNote(e.target.value)} rows={2} placeholder="หมายเหตุเพิ่มเติม..." className={inputCls + ' resize-none'} />
             </div>
-            <label className="flex items-start gap-2.5 px-3 py-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
+            {!isDelivery && <label className="flex items-start gap-2.5 px-3 py-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
               <input
                 type="checkbox"
                 checked={showPaymentInfo}
@@ -570,7 +640,7 @@ export function NewDocumentClient({
                 <span className="block text-sm font-semibold text-slate-700">แสดงข้อมูลการรับชำระ</span>
                 <span className="block text-xs text-slate-400">เพิ่มหน้าที่ 2 ต่อจากเอกสารนี้ แสดงเลขบัญชี/พร้อมเพย์/QR ตามที่ตั้งค่าไว้</span>
               </span>
-            </label>
+            </label>}
           </div>
         </Section>
 
@@ -618,6 +688,18 @@ export function NewDocumentClient({
                 </div>
               )}
             </div>
+            {isDelivery && (
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>รหัสลูกค้า</Label>
+                  <input value={customerCode} onChange={e => setCustomerCode(e.target.value)} className={inputCls} />
+                </div>
+                <div>
+                  <Label>ผู้ติดต่อ</Label>
+                  <input value={contactName} onChange={e => setContactName(e.target.value)} className={inputCls} />
+                </div>
+              </div>
+            )}
             <div className="grid grid-cols-3 gap-3">
               <div>
                 <Label>เบอร์โทรศัพท์</Label>
@@ -670,6 +752,12 @@ export function NewDocumentClient({
                 />
               </div>
             </div>
+            {isDelivery && (
+              <div>
+                <Label>ที่อยู่จัดส่ง</Label>
+                <textarea value={shippingAddress} onChange={e => setShippingAddress(e.target.value)} rows={2} placeholder="ถ้าเว้นว่าง จะใช้ที่อยู่ข้างต้น" className={inputCls + ' resize-none'} />
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>เลขที่ผู้เสียภาษี</Label>
@@ -737,8 +825,10 @@ export function NewDocumentClient({
             <thead>
               <tr className="bg-slate-50 text-xs text-slate-400 font-semibold border-b border-slate-100">
                 <th className="text-left px-4 py-3 w-8">#</th>
+                {isDelivery && <th className="text-left px-3 py-3 w-32">รหัสสินค้า</th>}
                 <th className="text-left px-3 py-3">รายการ / รายการสินค้า *</th>
                 <th className="text-center px-3 py-3 w-24">จำนวน *</th>
+                {isDelivery && <th className="text-center px-3 py-3 w-24">หน่วยนับ</th>}
                 <th className="text-right px-3 py-3 w-32">ราคา/หน่วย (฿) *</th>
                 <th className="text-right px-3 py-3 w-28">ส่วนลด</th>
                 <th className="text-center px-3 py-3 w-16">VAT</th>
@@ -752,6 +842,11 @@ export function NewDocumentClient({
                 return (
                   <tr key={line.key} className="group hover:bg-slate-50/50">
                     <td className="px-4 py-2.5 text-xs text-slate-400 font-medium">{idx + 1}</td>
+                    {isDelivery && (
+                      <td className="px-3 py-2.5">
+                        <input value={line.itemCode ?? ''} onChange={e => updateLine(line.key, 'itemCode', e.target.value)} className="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-green-400" />
+                      </td>
+                    )}
                     <td className="px-3 py-2.5">
                       <div className="flex gap-1.5">
                         <input
@@ -785,6 +880,11 @@ export function NewDocumentClient({
                         className="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-green-400 text-center"
                       />
                     </td>
+                    {isDelivery && (
+                      <td className="px-3 py-2.5">
+                        <input value={line.unit ?? ''} onChange={e => updateLine(line.key, 'unit', e.target.value)} placeholder="ชิ้น" className="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-green-400 text-center" />
+                      </td>
+                    )}
                     <td className="px-3 py-2.5">
                       <input
                         type="number" min={0} value={line.unitPrice || ''} placeholder="0"
@@ -921,7 +1021,7 @@ export function NewDocumentClient({
             </div>
 
             {/* Withholding Tax */}
-            <div className="border-t border-slate-100 pt-3 space-y-2">
+            {!isDelivery && <div className="border-t border-slate-100 pt-3 space-y-2">
               <label className="flex items-center gap-2 cursor-pointer w-fit">
                 <input
                   type="checkbox"
@@ -951,7 +1051,7 @@ export function NewDocumentClient({
                   <span className="font-medium text-rose-600 tabular-nums">-฿{calc.withholdingAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
                 </div>
               )}
-            </div>
+            </div>}
 
             <div className="border-t border-slate-100 pt-3">
               <div className="flex justify-between items-center">

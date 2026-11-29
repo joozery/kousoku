@@ -10,7 +10,7 @@ import {
   HeadphonesIcon, ChevronDown, ShieldCheck,
   CalendarClock, CalendarOff,
   CalendarRange, Landmark, ClipboardList,
-  Receipt, FileEdit, FileClock, FileMinus, BookMarked, List, Files, FileSpreadsheet,
+  Receipt, Truck, FileEdit, FileClock, FileMinus, BookMarked, List, Files, FileSpreadsheet,
 } from 'lucide-react';
 import { newDocHref } from '@/lib/doc-routes';
 
@@ -131,6 +131,13 @@ export function AdminSidebar({ isOpen }: SidebarProps) {
                       label: "ใบจอง",
                       href: newDocHref('booking_note'),
                       active: pathname.includes('/admin/documents/new/booking-note')
+                    },
+                    {
+                      key: 'documents-new-delivery',
+                      icon: <Truck size={15} />,
+                      label: "ใบส่งสินค้า",
+                      href: newDocHref('delivery_note'),
+                      active: pathname.includes('/admin/documents/new/delivery-note')
                     },
                   ],
                 },
@@ -263,11 +270,11 @@ export function AdminSidebar({ isOpen }: SidebarProps) {
             <Link
               href={getFirstHref(node)}
               title={node.label}
-              className={`flex items-center justify-center p-2 rounded-lg transition-colors
-                ${hasActiveChild ? 'bg-blue-50 text-blue-600 font-semibold' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}
+              className={`flex items-center justify-center h-10 rounded-lg transition-colors
+                ${hasActiveChild ? 'bg-green-50 text-green-600 font-semibold' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900'}
               `}
             >
-              <span className={hasActiveChild ? 'text-blue-600' : 'text-slate-400'}>{node.icon}</span>
+              <span className={hasActiveChild ? 'text-green-600' : 'text-slate-400'}>{node.icon}</span>
             </Link>
           </li>
         );
@@ -294,7 +301,7 @@ export function AdminSidebar({ isOpen }: SidebarProps) {
           >
             <span
               className={`shrink-0 transition-colors ${
-                hasActiveChild ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'
+                hasActiveChild ? 'text-green-600' : 'text-slate-400 group-hover:text-slate-600'
               }`}
             >
               {node.icon}
@@ -333,21 +340,24 @@ export function AdminSidebar({ isOpen }: SidebarProps) {
           title={!isOpen ? node.label : undefined}
           className={`group flex items-center gap-2.5 py-2 rounded-lg transition-all duration-150 relative
             ${isActive
-              ? 'bg-blue-50 text-blue-700 font-semibold shadow-xs'
+              ? 'bg-green-50 text-green-700 font-semibold'
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-normal'
             }
-            ${isOpen ? 'px-2.5' : 'justify-center px-0'}
+            ${isOpen ? 'px-2.5' : 'justify-center px-0 h-10'}
             ${itemTextClass}
           `}
         >
+          {isActive && isOpen && depth === 0 && (
+            <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-green-600" />
+          )}
           {/* Active Accent Dot/Indicator for deeper items */}
           {isActive && isOpen && depth > 0 && (
-            <span className="absolute -left-[11px] top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-blue-600 ring-2 ring-white" />
+            <span className="absolute -left-[11px] top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-green-600 ring-2 ring-white" />
           )}
 
           <span
             className={`shrink-0 transition-colors ${
-              isActive ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'
+              isActive ? 'text-green-600' : 'text-slate-400 group-hover:text-slate-600'
             }`}
           >
             {node.icon}
@@ -366,7 +376,7 @@ export function AdminSidebar({ isOpen }: SidebarProps) {
       {/* Logo Area */}
       <div className={`flex items-center h-16 shrink-0 border-b border-slate-100 ${isOpen ? 'px-4 justify-start' : 'px-2 justify-center'}`}>
         <Link href="/admin" className="flex items-center gap-2.5 min-w-0 group">
-          <div className="w-9 h-9 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs group-hover:border-blue-200 transition-colors">
+          <div className="w-9 h-9 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs group-hover:border-green-200 transition-colors">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo/logo.png" alt="Kosoku" className="w-6 h-6 object-contain" />
           </div>
@@ -390,11 +400,11 @@ export function AdminSidebar({ isOpen }: SidebarProps) {
           }
         `}</style>
 
-        <div className="space-y-5">
+        <div className="space-y-6">
           {menuGroups.map((group, groupIdx) => (
             <div key={groupIdx}>
               {isOpen && (
-                <div className="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 px-2.5">
+                <div className="text-[10.5px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 px-2.5">
                   {group.title}
                 </div>
               )}
@@ -408,11 +418,11 @@ export function AdminSidebar({ isOpen }: SidebarProps) {
       </div>
 
       {/* Help Center Footer Card */}
-      <div className="p-2.5 mt-auto border-t border-slate-100 bg-slate-50/50">
-        <div className={`rounded-lg flex items-center gap-2.5 cursor-pointer hover:bg-slate-100/80 transition-colors
-          ${isOpen ? 'p-2' : 'p-1.5 justify-center'}
+      <div className="p-3 mt-auto border-t border-slate-100">
+        <div className={`rounded-xl border border-slate-200 bg-slate-50/70 flex items-center gap-2.5 cursor-pointer hover:bg-green-50/60 hover:border-green-200 transition-colors
+          ${isOpen ? 'p-2.5' : 'p-1.5 justify-center'}
         `}>
-          <div className="bg-blue-50 p-2 rounded-md text-blue-600 shrink-0 border border-blue-100/50">
+          <div className="bg-green-50 p-2 rounded-md text-green-600 shrink-0 border border-green-100/60">
             <HeadphonesIcon size={16} />
           </div>
           {isOpen && (

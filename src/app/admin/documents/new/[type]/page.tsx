@@ -18,6 +18,7 @@ const TYPE_LABEL: Record<DocType, string> = {
   billing_note: 'ใบแจ้งหนี้',
   payment_note: 'ใบรับชำระ',
   booking_note: 'ใบจอง',
+  delivery_note: 'ใบส่งสินค้า',
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ type: string }> }) {
@@ -88,7 +89,7 @@ export default async function NewDocumentPage({
         customerTaxId:   sourceDoc.customerTaxId,
         customerBranch:  sourceDoc.customerBranch,
         bookingRef:      sourceDoc.bookingRef,
-        items: sourceDoc.items.map((i) => ({ productId: i.productId, description: i.description, qty: i.qty, unitPrice: i.unitPrice, discount: i.discount })),
+        items: sourceDoc.items.map((i) => ({ productId: i.productId, itemCode: i.itemCode, unit: i.unit, description: i.description, qty: i.qty, unitPrice: i.unitPrice, discount: i.discount })),
         vatRate:       sourceDoc.vatRate,
         paymentMethod: sourceDoc.paymentMethod,
         note:          sourceDoc.note,
@@ -98,6 +99,13 @@ export default async function NewDocumentPage({
         // มัดจำติดไปกับเอกสารต่อยอดทุกชนิด (ใบจอง/ใบเสนอราคา → ใบเสร็จ ฯลฯ) — แม่แบบจะหักและแสดงยอดคงเหลือ
         depositAmount:      sourceDoc.depositAmount ?? 0,
         globalDiscount,
+        customerCode:    sourceDoc.customerCode,
+        shippingAddress: sourceDoc.shippingAddress,
+        contactName:     sourceDoc.contactName,
+        customerPO:      sourceDoc.customerPO,
+        productionOrder: sourceDoc.productionOrder,
+        paymentTerms:    sourceDoc.paymentTerms,
+        salesperson:     sourceDoc.salesperson,
       };
     }
   }

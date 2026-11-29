@@ -19,10 +19,21 @@ export type DocFormPayload = {
   customerAddress: string;
   customerTaxId:   string;
   customerBranch:  string;
+  customerCode?:    string;
+  shippingAddress?: string;
+  contactName?:     string;
+  deliveryDate?:    string;
+  customerPO?:      string;
+  productionOrder?: string;
+  paymentTerms?:    string;
+  salesperson?:     string;
+  hidePrices?:      boolean;
   relatedDocId?:     string;
   relatedDocNumber?: string;
   items: {
     productId?:   string;
+    itemCode?:    string;
+    unit?:        string;
     description:  string;
     qty:          number;
     unitPrice:    number;
@@ -69,22 +80,27 @@ async function deductStockForDoc(
     if (prior) return [];
   }
 
+  // ตัดสต๊อกทุกรายการพร้อมกัน — findOneAndUpdate คืนค่าก่อนตัด (stockBefore) ในคำสั่งเดียว ไม่ต้อง findById แยก และไม่มีช่องให้สต๊อกเพี้ยนถ้ามีคนตัดพร้อมกัน
   const warnings: string[] = [];
-  for (const item of linked) {
-    const product = await Product.findById(item.productId).lean() as { stock?: number; brand?: string; model?: string; size?: string } | null;
-    if (!product) { warnings.push(`ไม่พบสินค้า "${item.description}" ในคลัง`); continue; }
+  const results = await Promise.all(linked.map(item =>
+    Product.findOneAndUpdate({ _id: item.productId }, { $inc: { stock: -item.qty } }).lean() as Promise<{ stock?: number; brand?: string; model?: string; size?: string } | null>
+  ));
+  const movements: Record<string, unknown>[] = [];
+  linked.forEach((item, i) => {
+    const product = results[i];
+    if (!product) { warnings.push(`ไม่พบสินค้า "${item.description}" ในคลัง`); return; }
     const stockBefore = product.stock ?? 0;
     // ขายตอนของหมดได้ — สต๊อกติดลบไว้ก่อน เดี๋ยวรับของจาก PO เข้ามาจะกลับมาบวกเอง
     const stockAfter = stockBefore - item.qty;
     if (stockAfter < 0) warnings.push(`"${item.description}" สต๊อกติดลบ ${stockAfter} — อย่าลืมเปิด PO สั่งของเข้า`);
     const productName = `${product.brand ?? ''} ${product.model ?? ''} ${product.size ?? ''}`.trim();
-    await Product.findByIdAndUpdate(item.productId, { $inc: { stock: -item.qty } });
-    await StockMovement.create({
+    movements.push({
       productId: item.productId, productName, type: 'out',
       qty: item.qty, stockBefore, stockAfter,
       refNo: docNumber, note: `ขายตามใบ ${docNumber}`,
     });
-  }
+  });
+  if (movements.length) await StockMovement.insertMany(movements);
   revalidatePath('/admin/warehouse');
   return warnings;
 }
@@ -129,24 +145,25 @@ export async function createDocument(
       paidAt:   defaultStatus === 'paid' ? new Date() : null,
       issuedAt: data.issuedDate ? new Date(data.issuedDate) : new Date(),
       dueDate:  data.dueDate ? new Date(data.dueDate) : null,
+      deliveryDate: data.deliveryDate ? new Date(data.deliveryDate) : null,
     });
 
-    if (defaultStatus === 'paid') {
-      const { Income } = await import('@/models/Income');
-      await Income.create({
-        category: 'Sales',
-        description: `ชำระเงินบิล ${docNumber} (${data.customerName})`,
-        amount: data.grandTotal,
-        incomeDate: data.issuedDate ? new Date(data.issuedDate) : new Date(),
-        note: `อ้างอิงเอกสาร ${docNumber}`,
-      });
-    }
-
+    // บันทึกรายรับ + ตัดสต๊อก ไม่พึ่งกัน → ทำพร้อมกัน
     // ใบเสร็จ/ใบแจ้งหนี้ที่ผูกสินค้าไว้ → ตัดสต๊อก + ลงประวัติคลังอัตโนมัติ
-    let warnings: string[] = [];
-    if (STOCK_DOC_TYPES.includes(data.type)) {
-      warnings = await deductStockForDoc(docNumber, data.relatedDocNumber, data.items);
-    }
+    const [, warnings] = await Promise.all([
+      defaultStatus === 'paid'
+        ? import('@/models/Income').then(({ Income }) => Income.create({
+            category: 'Sales',
+            description: `ชำระเงินบิล ${docNumber} (${data.customerName})`,
+            amount: data.grandTotal,
+            incomeDate: data.issuedDate ? new Date(data.issuedDate) : new Date(),
+            note: `อ้างอิงเอกสาร ${docNumber}`,
+          }))
+        : Promise.resolve(null),
+      STOCK_DOC_TYPES.includes(data.type)
+        ? deductStockForDoc(docNumber, data.relatedDocNumber, data.items)
+        : Promise.resolve([] as string[]),
+    ]);
 
     revalidatePath('/admin/documents');
     return { success: true, docNumber, id: String(doc._id), ...(warnings.length ? { warnings } : {}) };
@@ -195,6 +212,15 @@ export async function updateDocument(
       note:            data.note,
       showPaymentInfo: data.showPaymentInfo,
       dueDate:         data.dueDate ? new Date(data.dueDate) : null,
+      customerCode:    data.customerCode ?? '',
+      shippingAddress: data.shippingAddress ?? '',
+      contactName:     data.contactName ?? '',
+      deliveryDate:    data.deliveryDate ? new Date(data.deliveryDate) : null,
+      customerPO:      data.customerPO ?? '',
+      productionOrder: data.productionOrder ?? '',
+      paymentTerms:    data.paymentTerms ?? '',
+      salesperson:     data.salesperson ?? '',
+      hidePrices:      !!data.hidePrices,
     };
 
     // สถานะ booking_note ผูกกับมัดจำ — อัปเดตเฉพาะตอนยังอยู่ในขั้นจอง ไม่ย้อนสถานะที่เลยไปแล้ว

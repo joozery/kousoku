@@ -48,7 +48,7 @@ export default async function EditDocumentPage({
     customerBranch:  doc.customerBranch,
     items:           doc.items.map((i) => {
       const p = products.find(prod => prod.id === i.productId);
-      return { productId: i.productId, description: i.description, qty: i.qty, unitPrice: i.unitPrice, discount: i.discount, lineCostPrice: p?.costPrice ?? 0 };
+      return { productId: i.productId, itemCode: i.itemCode, unit: i.unit, description: i.description, qty: i.qty, unitPrice: i.unitPrice, discount: i.discount, lineCostPrice: p?.costPrice ?? 0 };
     }),
     vatRate:         doc.vatRate,
     paymentMethod:   doc.paymentMethod,
@@ -61,6 +61,15 @@ export default async function EditDocumentPage({
     sourceDocTypeLabel: '',
     globalDiscount,
     costPrice:       doc.costPrice ?? undefined,
+    customerCode:    doc.customerCode,
+    shippingAddress: doc.shippingAddress,
+    contactName:     doc.contactName,
+    deliveryDate:    doc.deliveryDate ? doc.deliveryDate.slice(0, 10) : '',
+    customerPO:      doc.customerPO,
+    productionOrder: doc.productionOrder,
+    paymentTerms:    doc.paymentTerms,
+    salesperson:     doc.salesperson,
+    hidePrices:      doc.hidePrices,
   };
 
   return (
