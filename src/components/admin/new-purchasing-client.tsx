@@ -224,7 +224,7 @@ export function NewPurchasingClient({
 
   function selectProduct(key: number, p: ProductRow) {
     setLines(prev => prev.map(l => l.key === key
-      ? { ...l, productId: p.id, productName: `${p.brand} ${p.model} ${p.size}`, unitPrice: p.costPrice || l.unitPrice, year: p.year || l.year }
+      ? { ...l, productId: p.id, productName: `${p.brand} ${p.model} ${p.size}`, unitPrice: p.costPrice || l.unitPrice }
       : l));
     setProductPickerLineKey(null);
   }
@@ -658,7 +658,6 @@ export function NewPurchasingClient({
                 <th className="text-left px-4 py-3 w-8">#</th>
                 <th className="text-left px-3 py-3">ชื่อสินค้า / รุ่น *</th>
                 <th className="text-left px-3 py-3 w-36">Drawing No.</th>
-                <th className="text-center px-3 py-3 w-20">ปี (Year)</th>
                 <th className="text-center px-3 py-3 w-20">หน่วย</th>
                 <th className="text-center px-3 py-3 w-24">จำนวน *</th>
                 <th className="text-right px-3 py-3 w-32">ราคา/หน่วย (฿) *</th>
@@ -689,10 +688,6 @@ export function NewPurchasingClient({
                     <td className="px-3 py-2.5">
                       <input value={line.drawingNo ?? ''} onChange={e => updateLine(line.key, 'drawingNo', e.target.value)} placeholder="เลขที่แบบ"
                         className="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-mono focus:outline-none focus:border-green-400 placeholder:text-slate-300" />
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <input value={line.year} onChange={e => updateLine(line.key, 'year', e.target.value)} placeholder="เช่น 24" maxLength={4}
-                        className="w-full px-2 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-green-400 text-center placeholder:text-slate-300" />
                     </td>
                     <td className="px-3 py-2.5">
                       <select value={line.unit} onChange={e => updateLine(line.key, 'unit', e.target.value)}

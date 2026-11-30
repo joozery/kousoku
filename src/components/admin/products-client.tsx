@@ -744,9 +744,6 @@ export function ProductsClient({
                 )}
 
 
-                <Field label="ปีผลิต (2 หลัก)">
-                  <input value={form.year} onChange={e => setForm(f => ({ ...f, year: e.target.value }))} className={inputCls} placeholder="26" maxLength={2} />
-                </Field>
               </div>
 
               {/* Pricing */}

@@ -77,7 +77,7 @@ export function POTemplate({ order, documentSettings }: { order: PORow; document
               <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}>
                 <td className="text-center py-2 px-3 text-xs text-slate-600 border-b border-slate-100">{idx + 1}</td>
                 <td className="py-2 px-3 border-b border-slate-100 font-medium">{item.productName}</td>
-                {showDrawing && <td className="py-2 px-3 border-b border-slate-100 font-mono text-xs">{item.drawingNo}</td>}
+                {showDrawing && <td className="py-2 px-3 border-b border-slate-100 font-mono text-xs font-bold text-green-700" style={{ color: '#15803d' }}>{item.drawingNo}</td>}
                 <td className="text-center py-2 px-3 border-b border-slate-100">{item.qty}</td>
                 <td className="text-center py-2 px-3 border-b border-slate-100 text-xs text-slate-800">{item.unit}</td>
                 <td className="text-right py-2 px-3 border-b border-slate-100 tabular-nums">฿{item.unitPrice.toLocaleString()}</td>
