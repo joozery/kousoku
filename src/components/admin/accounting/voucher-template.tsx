@@ -15,7 +15,14 @@ export function VoucherTemplate({ doc, seller }: { doc: AccountingDocRow; seller
   const byLabel = isPay ? 'จ่ายโดย' : 'รับโดย';
   const netLabel = isPay ? 'จ่ายสุทธิ' : 'รับสุทธิ';
   // เว้นแถวเปล่าให้ครบอย่างน้อย 5 แถว เหมือนแบบฟอร์มกระดาษ
-  const blanks = Math.max(0, 5 - doc.items.length);
+  const summary = [
+    { label: 'จำนวนเงินรวม', value: doc.subtotal },
+    { label: `VAT${doc.vatRate}%`, value: doc.vatAmount },
+    { label: 'รวมเป็นเงิน', value: doc.grandTotal },
+    { label: `หัก ณ ที่จ่าย ${doc.whtRate}%`, value: doc.whtAmount },
+    { label: netLabel, value: doc.total, strong: true },
+  ];
+  const blanks = Math.max(0, 4 - doc.items.length);
 
   return (
     <div id="print-document" style={{ width: '210mm', minHeight: '148mm', background: 'white', padding: '10mm 14mm' }} className="text-slate-900 text-[14px]">
@@ -61,12 +68,18 @@ export function VoucherTemplate({ doc, seller }: { doc: AccountingDocRow; seller
               <td className="border-l-2 border-slate-900 px-2 py-1.5" />
             </tr>
           ))}
-          <tr>
-            <td className="px-2 py-1.5 text-right font-bold">{netLabel}</td>
-            <td className="border-l-2 border-slate-900 px-2 py-1.5">
-              <div className="flex justify-between font-bold tabular-nums"><span>฿</span><span>{money(doc.total)}</span></div>
-            </td>
-          </tr>
+          {summary.map((r, i) => (
+            <tr key={r.label} className={i < summary.length - 1 ? 'border-b border-dashed border-slate-500' : 'border-t-2 border-slate-900'}>
+              <td className="p-0">
+                <div className="flex justify-end">
+                  <div className="w-[56mm] border-l-2 border-slate-900 px-2 py-1.5 font-bold">{r.label}</div>
+                </div>
+              </td>
+              <td className="border-l-2 border-slate-900 px-2 py-1.5">
+                <div className={`flex justify-between tabular-nums ${r.strong ? 'font-bold' : ''}`}><span>฿</span><span>{money(r.value)}</span></div>
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
 
@@ -96,6 +109,21 @@ export function VoucherTemplate({ doc, seller }: { doc: AccountingDocRow; seller
       </div>
 
       {doc.note && <p className="mt-5 text-[12px] text-slate-600">หมายเหตุ: {doc.note}</p>}
+    </div>
+  );
+}
+
+// หน้าแนบสลิปโอนเงิน / หลักฐาน (หน้าถัดจากใบสำคัญ)
+export function VoucherSlipsPage({ doc }: { doc: AccountingDocRow }) {
+  return (
+    <div id="print-document" style={{ width: '210mm', minHeight: '148mm', background: 'white', padding: '10mm 14mm' }} className="text-slate-900">
+      <p className="text-[13px] font-bold">หลักฐานแนบ · {doc.kind === 'payment_voucher' ? 'ใบสำคัญจ่าย' : 'ใบสำคัญรับ'} เลขที่ {doc.docNumber}</p>
+      <div className="mt-3 grid grid-cols-2 gap-4">
+        {doc.slipUrls.map((u, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={u} src={u} alt={`สลิป ${i + 1}`} className="w-full max-h-[120mm] rounded border border-slate-300 object-contain" />
+        ))}
+      </div>
     </div>
   );
 }

@@ -35,7 +35,14 @@ export type AccountingDocRow = {
   partyName: string;
   refDocNo: string;
   items: { description: string; amount: number }[];
-  total: number;
+  subtotal: number;      // จำนวนเงินรวม (ก่อน VAT)
+  vatRate: number;       // % VAT (0 = ไม่มี)
+  vatAmount: number;
+  grandTotal: number;    // รวมเป็นเงิน = subtotal + VAT
+  whtRate: number;       // % หัก ณ ที่จ่าย (0 = ไม่หัก) คิดจาก subtotal
+  whtAmount: number;
+  total: number;         // จ่ายสุทธิ / รับสุทธิ = grandTotal − หัก ณ ที่จ่าย
+  slipUrls: string[];    // รูปสลิปโอนเงิน / หลักฐานแนบ
   payMethod: PayMethod;
   payRefNo: string;
   branch: string;
@@ -58,13 +65,14 @@ export type AccountingDocRow = {
 };
 
 // ข้อมูลที่ฟอร์มส่งมา (ยอดรวมทั้งหมดคำนวณฝั่ง server เสมอ)
-export type AccountingDocInput = Omit<AccountingDocRow, 'id' | 'docNumber' | 'bookNo' | 'total' | 'totalPaid' | 'totalTax'>;
+export type AccountingDocInput = Omit<AccountingDocRow, 'id' | 'docNumber' | 'bookNo' | 'subtotal' | 'vatAmount' | 'grandTotal' | 'whtAmount' | 'total' | 'totalPaid' | 'totalTax'>;
 
 export function emptyAccountingInput(kind: AccountingKind, issuedAt: string): AccountingDocInput {
   const blankParty: Party = { name: '', taxId: '', branch: '', address: '' };
   return {
     kind, issuedAt, note: '',
     partyName: '', refDocNo: '', items: [{ description: '', amount: 0 }],
+    vatRate: 0, whtRate: 0, slipUrls: [],
     payMethod: 'cash', payRefNo: '', branch: '', bankName: '', accountName: '', approvedBy: '',
     payer: { ...blankParty }, payee: { ...blankParty }, formType: '', formSeq: '', incomeLines: [],
     fundGpf: 0, fundSso: 0, fundProvident: 0,

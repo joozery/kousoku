@@ -9,6 +9,7 @@ function fmtDate(iso: string) {
 }
 
 export function POTemplate({ order, documentSettings }: { order: PORow; documentSettings: IDocumentSettings }) {
+  const showDrawing = order.items.some((i) => i.drawingNo);
   return (
     <div id="print-document" style={{ width: '210mm', minHeight: '297mm', background: 'white', padding: '16mm 14mm' }} className="text-slate-800">
       {/* Header */}
@@ -63,6 +64,7 @@ export function POTemplate({ order, documentSettings }: { order: PORow; document
             <tr className="bg-slate-800 text-white text-xs">
               <th className="text-center py-2 px-3 w-8">#</th>
               <th className="text-left py-2 px-3">รายการ</th>
+              {showDrawing && <th className="text-left py-2 px-3 w-32">Drawing No.</th>}
               <th className="text-center py-2 px-3 w-16">จำนวน</th>
               <th className="text-center py-2 px-3 w-16">หน่วย</th>
               <th className="text-right py-2 px-3 w-28">ราคา/หน่วย</th>
@@ -75,6 +77,7 @@ export function POTemplate({ order, documentSettings }: { order: PORow; document
               <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}>
                 <td className="text-center py-2 px-3 text-xs text-slate-600 border-b border-slate-100">{idx + 1}</td>
                 <td className="py-2 px-3 border-b border-slate-100 font-medium">{item.productName}</td>
+                {showDrawing && <td className="py-2 px-3 border-b border-slate-100 font-mono text-xs">{item.drawingNo}</td>}
                 <td className="text-center py-2 px-3 border-b border-slate-100">{item.qty}</td>
                 <td className="text-center py-2 px-3 border-b border-slate-100 text-xs text-slate-800">{item.unit}</td>
                 <td className="text-right py-2 px-3 border-b border-slate-100 tabular-nums">฿{item.unitPrice.toLocaleString()}</td>
@@ -88,7 +91,7 @@ export function POTemplate({ order, documentSettings }: { order: PORow; document
             ))}
             {Array.from({ length: Math.max(0, 5 - order.items.length) }).map((_, i) => (
               <tr key={`e-${i}`} className={(order.items.length + i) % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}>
-                {[...Array(7)].map((__, c) => <td key={c} className="py-2 px-3 border-b border-slate-100">&nbsp;</td>)}
+                {[...Array(showDrawing ? 8 : 7)].map((__, c) => <td key={c} className="py-2 px-3 border-b border-slate-100">&nbsp;</td>)}
               </tr>
             ))}
           </tbody>

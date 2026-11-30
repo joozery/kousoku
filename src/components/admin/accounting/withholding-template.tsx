@@ -67,12 +67,12 @@ export function WithholdingTemplate({ doc, seller, copy }: { doc: AccountingDocR
   const lineByKey = new Map(doc.incomeLines.map(l => [l.key, l]));
   const d = dateParts(doc.issuedAt);
   // ความสูงขั้นต่ำของแถว (เผื่อที่ว่างสำหรับเขียนมือ) ตามสัดส่วนของต้นแบบ
-  const minH: Record<string, string> = { '5': '34mm', '6': '15mm' };
+  const minH: Record<string, string> = { '5': '20mm', '6': '12mm' };
 
   return (
     <div
       id="print-document"
-      style={{ width: '210mm', minHeight: '296mm', background: 'white', padding: '8mm' }}
+      style={{ width: '210mm', height: '296mm', overflow: 'hidden', background: 'white', padding: '7mm 8mm' }}
       className="text-[12px] leading-[1.3] text-black"
     >
       <div className="mb-[1mm] text-[10px] leading-[1.15]">
@@ -108,24 +108,23 @@ export function WithholdingTemplate({ doc, seller, copy }: { doc: AccountingDocR
       </div>
 
       {/* ตารางรายการเงินได้ */}
-      <table className="mt-[1.5mm] w-full border-collapse text-[10.8px]" style={{ tableLayout: 'fixed' }}>
+      <table className="mt-[1.5mm] w-full border-collapse text-[10.2px]" style={{ tableLayout: 'fixed' }}>
         <colgroup><col style={{ width: '54%' }} /><col style={{ width: '15%' }} /><col style={{ width: '16%' }} /><col style={{ width: '15%' }} /></colgroup>
         <thead>
-          <tr className="[&>th]:border [&>th]:border-black [&>th]:px-[1.3mm] [&>th]:py-[1.1mm] [&>th]:text-center [&>th]:font-bold [&>th]:leading-[1.05]">
+          <tr className="[&>th]:border [&>th]:border-black [&>th]:px-[1.3mm] [&>th]:py-[1.4mm] [&>th]:text-center [&>th]:font-bold [&>th]:leading-[1.3]">
             <th>ประเภทเงินได้พึงประเมินที่จ่าย</th>
             <th>วัน เดือน<br />หรือปีภาษีที่จ่าย</th>
             <th>จำนวนเงินที่จ่าย</th>
             <th>ภาษีที่หัก<br />และนำส่งไว้</th>
           </tr>
         </thead>
-        <tbody className="[&_td]:border [&_td]:border-black [&_td]:px-[1.3mm] [&_td]:py-[1.1mm] [&_td]:align-top">
+        <tbody className="[&_td]:border [&_td]:border-black [&_td]:px-[1.3mm] [&_td]:py-[1mm] [&_td]:align-top">
           {WHT_ROWS.map(row => {
             const line = lineByKey.get(row.key);
-            const bottom = row.key === '5' || row.key === '6' ? { verticalAlign: 'bottom' as const } : undefined;
-            return (
+                        return (
               <tr key={row.key} style={{ height: minH[row.key] }}>
                 <td>
-                  <div className="leading-[1.15]">
+                  <div className="leading-[1.35]">
                     {row.lines.map((l, i) => (
                       <div key={i} style={{ paddingLeft: INDENT[l.indent ?? 0] }}>
                         {l.bold ? <b>{l.text}</b> : l.text}
@@ -134,9 +133,9 @@ export function WithholdingTemplate({ doc, seller, copy }: { doc: AccountingDocR
                     ))}
                   </div>
                 </td>
-                <td className="text-center tabular-nums" style={bottom}>{line?.paidDate ? dateDMY(line.paidDate) : ''}</td>
-                <td className="whitespace-nowrap text-right tabular-nums" style={bottom}>{line && line.paidAmount ? money(line.paidAmount) : ''}</td>
-                <td className="whitespace-nowrap text-right tabular-nums" style={bottom}>{line && (line.tax || line.paidAmount) ? money(line.tax) : ''}</td>
+                <td className="text-center tabular-nums">{line?.paidDate ? dateDMY(line.paidDate) : ''}</td>
+                <td className="whitespace-nowrap text-right tabular-nums">{line && line.paidAmount ? money(line.paidAmount) : ''}</td>
+                <td className="whitespace-nowrap text-right tabular-nums">{line && (line.tax || line.paidAmount) ? money(line.tax) : ''}</td>
               </tr>
             );
           })}

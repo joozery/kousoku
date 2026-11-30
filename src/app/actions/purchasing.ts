@@ -15,7 +15,7 @@ export type POFormPayload = {
   poType: 'standard' | 'urgent';
   dueDate: string;
   items: {
-    productId?: string; productName: string; unit: string;
+    productId?: string; productName: string; drawingNo?: string; unit: string;
     qty: number; unitPrice: number; discount: number; discountType: 'pct' | 'amt';
     year: string; lineTotal: number;
   }[];

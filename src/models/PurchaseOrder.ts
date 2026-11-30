@@ -3,6 +3,7 @@ import { Schema, model, models } from 'mongoose';
 const lineItemSchema = new Schema({
   productId:   { type: Schema.Types.ObjectId, ref: 'Product', default: null },
   productName: { type: String, required: true },
+  drawingNo:   { type: String, default: '' }, // เลขที่แบบ (Drawing No.)
   unit:        { type: String, default: 'ชิ้น' },
   qty:         { type: Number, required: true, min: 1 },
   unitPrice:   { type: Number, required: true, min: 0 },
@@ -60,4 +61,6 @@ const purchaseOrderSchema = new Schema({
   createdAt: { type: Date, default: Date.now },
 });
 
+// dev: ล้าง model ที่แคชไว้เพื่อให้ schema ใหม่มีผลหลัง HMR
+if (process.env.NODE_ENV !== 'production') delete models.PurchaseOrder;
 export const PurchaseOrder = models.PurchaseOrder || model('PurchaseOrder', purchaseOrderSchema);

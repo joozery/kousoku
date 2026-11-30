@@ -15,6 +15,7 @@ const STATUS_MAP: Record<string, POStatusThai> = {
 export type POItem = {
   productId?:  string;
   productName: string;
+  drawingNo:   string;
   unit:        string;
   qty:         number;
   unitPrice:   number;
@@ -85,6 +86,7 @@ function normalizeDoc(d: any): PORow {
     items: (d.items ?? []).map((i: any) => ({
       productId:   i.productId ? String(i.productId) : undefined,
       productName: i.productName ?? '',
+      drawingNo:   i.drawingNo   ?? '',
       unit:        i.unit        ?? 'ชิ้น',
       qty:         i.qty         ?? 0,
       unitPrice:   i.unitPrice   ?? 0,

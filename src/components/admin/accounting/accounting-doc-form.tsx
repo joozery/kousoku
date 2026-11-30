@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Plus, Trash2, Save, AlertCircle } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Save, AlertCircle, Upload, X } from 'lucide-react';
+import { uploadImage } from '@/app/actions/upload';
 import { createAccountingDoc, updateAccountingDoc } from '@/app/actions/accounting-docs';
 import { KIND_LABEL, type AccountingDocInput, type AccountingKind, type IncomeLine, type Party } from '@/lib/accounting-kinds';
 import { WHT_ROWS, FORM_TYPES, PAYER_CONDITIONS } from '@/lib/withholding-form';
@@ -45,11 +46,41 @@ type VoucherState = {
   issuedAt: string; partyName: string; refDocNo: string; items: { description: string; amount: string }[];
   payMethod: 'cash' | 'transfer' | 'cheque'; payRefNo: string; branch: string; bankName: string; accountName: string;
   approvedBy: string; note: string;
+  vatRate: string; whtRate: string; slipUrls: string[];
 };
 
 function VoucherFields({ kind, s, set }: { kind: AccountingKind; s: VoucherState; set: (p: Partial<VoucherState>) => void }) {
   const isPay = kind === 'payment_voucher';
-  const total = round2(s.items.reduce((t, i) => t + num(i.amount), 0));
+  const netLabel = isPay ? 'จ่ายสุทธิ' : 'รับสุทธิ';
+  const subtotal = round2(s.items.reduce((t, i) => t + num(i.amount), 0));
+  const vatAmount = round2(subtotal * num(s.vatRate) / 100);
+  const grandTotal = round2(subtotal + vatAmount);
+  const whtAmount = round2(subtotal * num(s.whtRate) / 100);
+  const total = round2(grandTotal - whtAmount);
+  const vatItems = [{ value: '0', label: 'ไม่มี VAT' }, { value: '7', label: 'VAT 7%' }];
+  const whtItems = [{ value: '0', label: 'ไม่หัก' }, { value: '1', label: '1%' }, { value: '2', label: '2%' }, { value: '3', label: '3%' }, { value: '5', label: '5%' }];
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  async function addSlips(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+    setUploading(true); setUploadError('');
+    try {
+      const urls: string[] = [];
+      for (const file of files) {
+        const fd = new FormData();
+        fd.append('file', file);
+        urls.push((await uploadImage(fd, 'slips')).url);
+      }
+      set({ slipUrls: [...s.slipUrls, ...urls].slice(0, 10) });
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'อัปโหลดรูปไม่สำเร็จ');
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  }
   const payItems = [{ value: 'cash', label: 'เงินสด' }, { value: 'transfer', label: 'โอนเงิน' }, { value: 'cheque', label: 'เช็ค' }];
 
   return (
@@ -81,12 +112,58 @@ function VoucherFields({ kind, s, set }: { kind: AccountingKind; s: VoucherState
         </div>
         <div className="mt-3 flex items-center justify-between">
           <Button type="button" variant="outline" className="h-9" onClick={() => set({ items: [...s.items, { description: '', amount: '' }] })}><Plus /> เพิ่มรายการ</Button>
-          <div className="text-right">
-            <p className="text-xs text-slate-400">รวมเงิน</p>
-            <p className="text-xl font-black text-slate-900">฿{money(total)}</p>
-            {total > 0 && <p className="text-xs text-slate-500">({numberToThaiBahtText(total)})</p>}
-          </div>
         </div>
+
+        <div className="mt-4 ml-auto w-full max-w-sm space-y-2 rounded-xl border border-slate-100 bg-slate-50/60 p-4 text-sm">
+          <div className="flex justify-between"><span className="text-slate-500">จำนวนเงินรวม</span><span className="font-semibold tabular-nums">฿{money(subtotal)}</span></div>
+          <div className="flex items-center justify-between gap-3">
+            <Select items={vatItems} value={s.vatRate} onValueChange={v => set({ vatRate: v ?? '0' })}>
+              <SelectTrigger className="h-8 w-32 text-xs"><SelectValue /></SelectTrigger>
+              <SelectContent>{vatItems.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
+            </Select>
+            <span className="font-semibold tabular-nums">฿{money(vatAmount)}</span>
+          </div>
+          <div className="flex justify-between border-t border-slate-200 pt-2"><span className="text-slate-500">รวมเป็นเงิน</span><span className="font-semibold tabular-nums">฿{money(grandTotal)}</span></div>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="text-slate-500">หัก ณ ที่จ่าย</span>
+              <Select items={whtItems} value={s.whtRate} onValueChange={v => set({ whtRate: v ?? '0' })}>
+                <SelectTrigger className="h-8 w-24 text-xs"><SelectValue /></SelectTrigger>
+                <SelectContent>{whtItems.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <span className="font-semibold tabular-nums text-rose-600">−฿{money(whtAmount)}</span>
+          </div>
+          <div className="flex items-end justify-between border-t-2 border-slate-300 pt-2">
+            <span className="font-bold text-slate-900">{netLabel}</span>
+            <div className="text-right">
+              <p className="text-xl font-black text-slate-900 tabular-nums">฿{money(total)}</p>
+              {total > 0 && <p className="text-xs text-slate-500">({numberToThaiBahtText(total)})</p>}
+            </div>
+          </div>
+          <p className="text-[11px] text-slate-400">หัก ณ ที่จ่ายคิดจากจำนวนเงินรวมก่อน VAT</p>
+        </div>
+      </Card>
+
+      <Card title="แนบสลิปโอนเงิน / หลักฐาน" hint="รองรับ JPG, PNG, WebP ไม่เกิน 5MB ต่อรูป (สูงสุด 10 รูป) — แสดงเป็นหน้าแนบท้ายตอนพิมพ์">
+        <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={addSlips} />
+        <div className="flex flex-wrap gap-3">
+          {s.slipUrls.map((u, i) => (
+            <div key={u} className="relative h-28 w-24 overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={u} alt={`สลิป ${i + 1}`} className="h-full w-full object-cover" />
+              <button type="button" aria-label="ลบรูป" onClick={() => set({ slipUrls: s.slipUrls.filter((_, j) => j !== i) })}
+                className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white hover:bg-black/80"><X size={11} /></button>
+            </div>
+          ))}
+          {s.slipUrls.length < 10 && (
+            <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()}
+              className="flex h-28 w-24 flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-slate-200 text-xs text-slate-400 hover:border-green-400 hover:text-green-600 disabled:opacity-50">
+              <Upload size={16} />{uploading ? 'กำลังอัปโหลด...' : 'เพิ่มรูป'}
+            </button>
+          )}
+        </div>
+        {uploadError && <p className="mt-2 text-xs font-semibold text-red-600">{uploadError}</p>}
       </Card>
 
       <Card title={isPay ? 'การจ่ายเงิน' : 'การรับเงิน'}>
@@ -232,6 +309,7 @@ function toVoucherState(i: AccountingDocInput): VoucherState {
     issuedAt: i.issuedAt, partyName: i.partyName, refDocNo: i.refDocNo,
     items: i.items.length ? i.items.map(x => ({ description: x.description, amount: x.amount ? String(x.amount) : '' })) : [{ description: '', amount: '' }],
     payMethod: i.payMethod, payRefNo: i.payRefNo, branch: i.branch, bankName: i.bankName, accountName: i.accountName, approvedBy: i.approvedBy, note: i.note,
+    vatRate: String(i.vatRate ?? 0), whtRate: String(i.whtRate ?? 0), slipUrls: i.slipUrls ?? [],
   };
 }
 
@@ -283,6 +361,7 @@ export function AccountingDocForm({ kind, initial, docId, docNumber }: {
         items: v.items.map(i => ({ description: i.description, amount: num(i.amount) })),
         payMethod: v.payMethod, payRefNo: v.payRefNo, branch: v.branch, bankName: v.bankName, accountName: v.accountName,
         approvedBy: v.approvedBy, note: v.note,
+        vatRate: num(v.vatRate), whtRate: num(v.whtRate), slipUrls: v.slipUrls,
       };
     }
     startTransition(async () => {

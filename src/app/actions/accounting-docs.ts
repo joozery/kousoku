@@ -47,11 +47,20 @@ function prepare(input: AccountingDocInput): { data: Record<string, unknown> } |
     .map(i => ({ description: i.description.trim(), amount: round2(i.amount) }));
   if (items.length === 0) return { error: 'กรุณากรอกรายการอย่างน้อย 1 รายการ' };
   if (items.some(i => !i.description || !(i.amount > 0))) return { error: 'ทุกรายการต้องมีคำอธิบายและจำนวนเงินมากกว่า 0' };
+  // จำนวนเงินรวม → +VAT → รวมเป็นเงิน → −หัก ณ ที่จ่าย (คิดจากยอดก่อน VAT) → สุทธิ
+  const vatRate = Math.min(100, Math.max(0, input.vatRate || 0));
+  const whtRate = Math.min(100, Math.max(0, input.whtRate || 0));
+  const subtotal = round2(items.reduce((s, i) => s + i.amount, 0));
+  const vatAmount = round2(subtotal * vatRate / 100);
+  const grandTotal = round2(subtotal + vatAmount);
+  const whtAmount = round2(subtotal * whtRate / 100);
   return {
     data: {
       kind: input.kind, issuedAt, note: input.note.trim(),
       partyName: input.partyName.trim(), refDocNo: input.refDocNo.trim(), items,
-      total: round2(items.reduce((s, i) => s + i.amount, 0)),
+      subtotal, vatRate, vatAmount, grandTotal, whtRate, whtAmount,
+      total: round2(grandTotal - whtAmount),
+      slipUrls: (input.slipUrls ?? []).filter(u => typeof u === 'string' && u).slice(0, 10),
       payMethod: input.payMethod, payRefNo: input.payRefNo.trim(), branch: input.branch.trim(),
       bankName: input.bankName.trim(), accountName: input.accountName.trim(), approvedBy: input.approvedBy.trim(),
     },

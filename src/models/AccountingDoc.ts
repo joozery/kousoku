@@ -39,7 +39,14 @@ const accountingDocSchema = new Schema({
   partyName:   { type: String, default: '' }, // จ่ายให้ / รับจาก
   refDocNo:    { type: String, default: '' }, // ใบกำกับเลขที่ / อ้างอิง
   items:       { type: [voucherItemSchema], default: [] },
-  total:       { type: Number, default: 0 },
+  subtotal:    { type: Number, default: 0 },  // จำนวนเงินรวม (ก่อน VAT)
+  vatRate:     { type: Number, default: 0 },
+  vatAmount:   { type: Number, default: 0 },
+  grandTotal:  { type: Number, default: 0 },  // รวมเป็นเงิน
+  whtRate:     { type: Number, default: 0 },  // หัก ณ ที่จ่าย % (คิดจาก subtotal)
+  whtAmount:   { type: Number, default: 0 },
+  total:       { type: Number, default: 0 },  // จ่ายสุทธิ / รับสุทธิ
+  slipUrls:    { type: [String], default: [] },
   payMethod:   { type: String, enum: ['cash', 'transfer', 'cheque'], default: 'cash' },
   payRefNo:    { type: String, default: '' }, // เลขที่เช็ค / เลขที่รายการโอน
   branch:      { type: String, default: '' },

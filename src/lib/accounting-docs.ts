@@ -21,7 +21,15 @@ function normalize(d: any): AccountingDocRow {
     refDocNo: d.refDocNo ?? '',
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     items: (d.items ?? []).map((i: any) => ({ description: i.description ?? '', amount: i.amount ?? 0 })),
+    // เอกสารเก่าก่อนมี VAT/หัก ณ ที่จ่าย: ใช้ยอดรวมเดิมเป็นทุกช่อง
+    subtotal: d.subtotal ?? d.total ?? 0,
+    vatRate: d.vatRate ?? 0,
+    vatAmount: d.vatAmount ?? 0,
+    grandTotal: d.grandTotal ?? d.total ?? 0,
+    whtRate: d.whtRate ?? 0,
+    whtAmount: d.whtAmount ?? 0,
     total: d.total ?? 0,
+    slipUrls: d.slipUrls ?? [],
     payMethod: d.payMethod ?? 'cash',
     payRefNo: d.payRefNo ?? '',
     branch: d.branch ?? '',

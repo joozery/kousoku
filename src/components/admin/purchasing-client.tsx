@@ -110,6 +110,7 @@ function PODetailModal({
                   <thead>
                     <tr className="bg-slate-50 text-xs text-slate-400 font-semibold">
                       <th className="text-left px-4 py-2.5">สินค้า</th>
+                      <th className="text-left px-3 py-2.5">Drawing No.</th>
                       <th className="text-center px-3 py-2.5">ปี (Year)</th>
                       <th className="text-center px-3 py-2.5">จำนวน</th>
                       <th className="text-right px-4 py-2.5">ราคา/หน่วย</th>
@@ -120,6 +121,7 @@ function PODetailModal({
                     {order.items.map((item, idx) => (
                       <tr key={idx}>
                         <td className="px-4 py-3 font-medium text-slate-800">{item.productName}</td>
+                        <td className="px-3 py-3 font-mono text-xs text-slate-600">{item.drawingNo || '-'}</td>
                         <td className="px-3 py-3 text-center text-slate-500">{item.year || '-'}</td>
                         <td className="px-3 py-3 text-center text-slate-600">{item.qty} {item.unit}</td>
                         <td className="px-4 py-3 text-right text-slate-600">฿{item.unitPrice.toLocaleString()}</td>

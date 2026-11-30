@@ -41,6 +41,7 @@ interface LineItem {
   key:         number;
   productId?:  string;
   productName: string;
+  drawingNo?:  string;
   unit:        string;
   qty:         number;
   unitPrice:   number;
@@ -332,6 +333,7 @@ export function NewPurchasingClient({
       items: lines.map((l, idx) => ({
         productId:   l.productId,
         productName: l.productName,
+        drawingNo:   l.drawingNo?.trim() || undefined,
         unit:        l.unit,
         qty:         l.qty,
         unitPrice:   l.unitPrice,
@@ -655,6 +657,7 @@ export function NewPurchasingClient({
               <tr className="bg-slate-50 text-xs text-slate-400 font-semibold border-b border-slate-100">
                 <th className="text-left px-4 py-3 w-8">#</th>
                 <th className="text-left px-3 py-3">ชื่อสินค้า / รุ่น *</th>
+                <th className="text-left px-3 py-3 w-36">Drawing No.</th>
                 <th className="text-center px-3 py-3 w-20">ปี (Year)</th>
                 <th className="text-center px-3 py-3 w-20">หน่วย</th>
                 <th className="text-center px-3 py-3 w-24">จำนวน *</th>
@@ -682,6 +685,10 @@ export function NewPurchasingClient({
                           <Search size={13} />
                         </button>
                       </div>
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <input value={line.drawingNo ?? ''} onChange={e => updateLine(line.key, 'drawingNo', e.target.value)} placeholder="เลขที่แบบ"
+                        className="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-mono focus:outline-none focus:border-green-400 placeholder:text-slate-300" />
                     </td>
                     <td className="px-3 py-2.5">
                       <input value={line.year} onChange={e => updateLine(line.key, 'year', e.target.value)} placeholder="เช่น 24" maxLength={4}
