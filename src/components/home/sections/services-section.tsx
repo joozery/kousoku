@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { ArrowRight, Package, ShieldCheck, Truck, MessagesSquare, FileText, Settings } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { MarketingPageHero } from '@/components/home/marketing-page-hero';
 
 const SERVICES = [
   { key: 'sourcing', icon: Package, image: '/company-profile/copper-piping.png', href: '/products' },
@@ -17,15 +18,7 @@ export function ServicesSection() {
 
   return (
     <main>
-      <section className="relative isolate overflow-hidden bg-[#0b2c52] text-white">
-        <Image src="/cover/cover.png" alt="" fill preload sizes="100vw" className="object-cover object-center" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#09294f]/90 via-[#09294f]/45 to-transparent" />
-        <div className="relative mx-auto max-w-7xl px-6 py-12 lg:px-10 lg:py-14">
-          <p className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.23em] text-sky-200"><span className="h-px w-7 bg-sky-300" />SERVICES</p>
-          <h1 className="mt-2 text-4xl font-bold leading-tight lg:text-[46px]">{t('title')}</h1>
-          <p className="mt-4 max-w-xl whitespace-pre-line text-base font-medium leading-relaxed text-blue-50 lg:text-lg">{t('intro')}</p>
-        </div>
-      </section>
+      <MarketingPageHero pattern="services" eyebrow="SERVICES" title={t('title')} description={t('intro')} />
 
       <section aria-label={t('title')} className="bg-[#f8fafc] py-10 lg:py-10">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-6 sm:grid-cols-2 lg:grid-cols-4 lg:px-10">

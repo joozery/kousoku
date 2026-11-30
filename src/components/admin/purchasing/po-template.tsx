@@ -59,39 +59,39 @@ export function POTemplate({ order, documentSettings }: { order: PORow; document
       {/* Items */}
       <div className="mb-6">
         <div className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">รายการสินค้า</div>
-        <table className="w-full text-sm border-collapse">
+        <table className="w-full text-[11px] leading-snug border-collapse">
           <thead>
-            <tr className="bg-slate-800 text-white text-xs">
-              <th className="text-center py-2 px-3 w-8">#</th>
-              <th className="text-left py-2 px-3">รายการ</th>
-              {showDrawing && <th className="text-left py-2 px-3 w-32">Drawing No.</th>}
-              <th className="text-center py-2 px-3 w-16">จำนวน</th>
-              <th className="text-center py-2 px-3 w-16">หน่วย</th>
-              <th className="text-right py-2 px-3 w-28">ราคา/หน่วย</th>
-              <th className="text-right py-2 px-3 w-20">ส่วนลด</th>
-              <th className="text-right py-2 px-3 w-28">รวม</th>
+            <tr className="bg-slate-800 text-white text-[10.5px]">
+              <th className="text-center py-1.5 px-2.5 w-8">#</th>
+              <th className="text-left py-1.5 px-2.5 w-[38%]">รายการ</th>
+              {showDrawing && <th className="text-left py-1.5 px-2.5 w-28">Drawing No.</th>}
+              <th className="text-center py-1.5 px-2.5 w-16">จำนวน</th>
+              <th className="text-center py-1.5 px-2.5 w-16">หน่วย</th>
+              <th className="text-right py-1.5 px-2.5 w-20">ราคา/หน่วย</th>
+              <th className="text-right py-1.5 px-2.5 w-20">ส่วนลด</th>
+              <th className="text-right py-1.5 px-2.5 w-24">รวม</th>
             </tr>
           </thead>
           <tbody>
             {order.items.map((item: POItem, idx: number) => (
               <tr key={idx} className={idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}>
-                <td className="text-center py-2 px-3 text-xs text-slate-600 border-b border-slate-100">{idx + 1}</td>
-                <td className="py-2 px-3 border-b border-slate-100 font-medium">{item.productName}</td>
-                {showDrawing && <td className="py-2 px-3 border-b border-slate-100 font-mono text-xs font-bold text-green-700" style={{ color: '#15803d' }}>{item.drawingNo}</td>}
-                <td className="text-center py-2 px-3 border-b border-slate-100">{item.qty}</td>
-                <td className="text-center py-2 px-3 border-b border-slate-100 text-xs text-slate-800">{item.unit}</td>
-                <td className="text-right py-2 px-3 border-b border-slate-100 tabular-nums">฿{item.unitPrice.toLocaleString()}</td>
-                <td className="text-right py-2 px-3 border-b border-slate-100 text-xs">
+                <td className="text-center py-1.5 px-2.5 text-xs text-slate-600 border-b border-slate-100">{idx + 1}</td>
+                <td className="py-1.5 px-2.5 border-b border-slate-100 font-medium">{item.productName}</td>
+                {showDrawing && <td className="py-1.5 px-2.5 border-b border-slate-100 font-mono font-bold text-green-700" style={{ color: '#15803d' }}>{item.drawingNo}</td>}
+                <td className="text-center py-1.5 px-2.5 border-b border-slate-100">{item.qty}</td>
+                <td className="text-center py-1.5 px-2.5 border-b border-slate-100 text-slate-800">{item.unit}</td>
+                <td className="text-right py-1.5 px-2.5 border-b border-slate-100 tabular-nums">฿{item.unitPrice.toLocaleString()}</td>
+                <td className="text-right py-1.5 px-2.5 border-b border-slate-100 text-xs">
                   {item.discount > 0
                     ? item.discountType === 'amt' ? `฿${item.discount.toLocaleString()}` : `${item.discount}%`
                     : '—'}
                 </td>
-                <td className="text-right py-2 px-3 border-b border-slate-100 font-semibold tabular-nums">฿{item.lineTotal.toLocaleString()}</td>
+                <td className="text-right py-1.5 px-2.5 border-b border-slate-100 font-semibold tabular-nums">฿{item.lineTotal.toLocaleString()}</td>
               </tr>
             ))}
             {Array.from({ length: Math.max(0, 5 - order.items.length) }).map((_, i) => (
               <tr key={`e-${i}`} className={(order.items.length + i) % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}>
-                {[...Array(showDrawing ? 8 : 7)].map((__, c) => <td key={c} className="py-2 px-3 border-b border-slate-100">&nbsp;</td>)}
+                {[...Array(showDrawing ? 8 : 7)].map((__, c) => <td key={c} className="py-1.5 px-2.5 border-b border-slate-100">&nbsp;</td>)}
               </tr>
             ))}
           </tbody>

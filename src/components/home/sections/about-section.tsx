@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { ArrowRight, Building2, Package, UsersRound, Globe2, Gem, Settings, Truck, Target, Mountain } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { MarketingPageHero } from '@/components/home/marketing-page-hero';
 
 const STATS = [Building2, Package, UsersRound, Globe2];
 const VALUES = [Gem, Settings, UsersRound, Truck];
@@ -20,15 +21,7 @@ export function AboutSection() {
 
   return (
     <main className="text-[#10275b]">
-      <section className="relative isolate overflow-hidden bg-[#092b50] text-white">
-        <Image src="/cover/cover.png" alt="" fill preload sizes="100vw" className="object-cover object-center" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#06264c]/95 via-[#06264c]/55 to-transparent" />
-        <div className="relative mx-auto max-w-7xl px-6 py-12 lg:px-10 lg:py-14">
-          <p className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.25em] text-sky-200"><span aria-hidden="true" className="h-px w-7 bg-sky-300" />ABOUT US<span aria-hidden="true" className="h-px w-16 bg-sky-300/50" /></p>
-          <h1 className="mt-2 text-4xl font-bold leading-tight lg:text-[46px]">{t('title')}</h1>
-          <p className="mt-4 max-w-xl whitespace-pre-line text-base font-medium leading-relaxed text-blue-50 lg:text-lg">{p('intro')}</p>
-        </div>
-      </section>
+      <MarketingPageHero pattern="about" eyebrow="ABOUT US" title={t('title')} description={p('intro')} />
 
       <section aria-labelledby="about-company" className="bg-white py-9 lg:py-10">
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-6 lg:grid-cols-[0.95fr_1.15fr] lg:gap-12 lg:px-10">

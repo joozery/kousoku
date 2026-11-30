@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowRight, ChevronRight, Gem, Settings, Truck, Headset, UsersRound, Package, Globe2, BriefcaseBusiness } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { INDUSTRIES } from '@/lib/home-content';
+import { MarketingPageHero } from '@/components/home/marketing-page-hero';
 
 const HIGHLIGHTS = [Gem, Settings, Truck, Headset];
 const METRICS = [BriefcaseBusiness, Package, UsersRound, Globe2];
@@ -23,15 +24,7 @@ export function IndustriesSection() {
 
   return (
     <main className="bg-[#f8fafc] text-[#102654]">
-      <section className="relative isolate overflow-hidden bg-[#062647] text-white">
-        <Image src="/company-profile/electrical-equipment.png" alt="" fill preload sizes="100vw" className="object-cover object-[center_48%]" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#022144]/95 via-[#022144]/65 to-[#022144]/10" />
-        <div className={`relative py-12 lg:py-14 ${shell}`}>
-          <p className="text-xs font-semibold tracking-[0.25em] text-sky-200">OUR INDUSTRIES</p>
-          <h1 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl lg:text-[44px]">{t('title')}</h1>
-          <p className="mt-4 max-w-xl whitespace-pre-line text-base font-medium leading-relaxed text-blue-50">{p('intro')}</p>
-        </div>
-      </section>
+      <MarketingPageHero pattern="industries" eyebrow="OUR INDUSTRIES" title={t('title')} description={p('intro')} />
 
       <nav aria-label={p('breadcrumbLabel')} className="border-b border-blue-100/50 bg-white/60">
         <ol className={`flex flex-wrap items-center gap-2 py-4 text-xs text-[#7283a4] ${shell}`}>

@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowRight, ArrowLeft, Search, ShieldCheck, Package, Truck, Settings, Building2, Factory, Zap, Cog, Landmark } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { PRODUCTS } from '@/lib/home-content';
+import { MarketingPageHero } from '@/components/home/marketing-page-hero';
 
 const IMAGES = ['/company-profile/copper-piping.png', '/company-profile/packaging-foam.png', '/company-profile/labels.png', '/company-profile/electrical-equipment.png'];
 const COLORS = ['bg-orange-500', 'bg-blue-700', 'bg-slate-500', 'bg-sky-600'];
@@ -61,20 +62,13 @@ export function ProductsSection() {
 
   return (
     <main className="bg-[#f8fafc] text-[#102452]">
-      <section className="relative isolate overflow-hidden bg-[#082846] text-white">
-        <Image src="/cover/cover.png" alt="" fill preload sizes="100vw" className="object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#062342]/95 via-[#062342]/65 to-transparent" />
-        <div className={`relative py-12 lg:py-14 ${shell}`}>
-          <p className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.25em] text-sky-200"><span className="h-px w-5 bg-sky-400" />PRODUCTS<span className="h-px w-12 bg-sky-300/40" /></p>
-          <h1 className="mt-3 text-4xl font-bold lg:text-[46px]">{t('title')}</h1>
-          <p className="mt-4 max-w-xl whitespace-pre-line text-base font-medium leading-relaxed text-blue-50">{p('intro')}</p>
-          <form role="search" onSubmit={event => { event.preventDefault(); setSearch(query.trim()); setCategory(null); rail.current?.scrollTo({ left: 0 }); document.getElementById('featured-products')?.scrollIntoView({ block: 'start' }); }} className="mt-6 flex max-w-xl items-center gap-3 rounded-md border border-blue-100 bg-white p-1.5 pl-4 shadow-lg">
+      <MarketingPageHero pattern="products" eyebrow="PRODUCTS" title={t('title')} description={p('intro')}>
+          <form role="search" onSubmit={event => { event.preventDefault(); setSearch(query.trim()); setCategory(null); rail.current?.scrollTo({ left: 0 }); document.getElementById('featured-products')?.scrollIntoView({ block: 'start' }); }} className="mt-6 flex w-full max-w-xl items-center gap-3 rounded-md border border-blue-100 bg-white p-1.5 pl-4 shadow-sm">
             <Search size={19} className="shrink-0 text-[#8fa1c0]" aria-hidden="true" />
             <input type="search" value={query} onChange={event => setQuery(event.target.value)} aria-label={p('search')} placeholder={p('searchPlaceholder')} className="min-w-0 flex-1 rounded py-2 text-sm text-slate-700 outline-blue-500 placeholder:text-slate-400" />
             <button type="submit" className="min-h-10 rounded bg-blue-700 px-5 text-sm font-semibold text-white hover:bg-blue-800">{p('search')}</button>
           </form>
-        </div>
-      </section>
+      </MarketingPageHero>
 
       <section className={`py-10 lg:py-12 ${shell}`}>
         <div className="flex flex-wrap items-end justify-between gap-4"><Heading eyebrow="PRODUCT CATEGORY" title={p('categoryTitle')} subtitle={p('categoryIntro')} /><button onClick={() => showProducts(null)} className={smallLink}>{t('viewAll')}<ArrowRight size={14} /></button></div>

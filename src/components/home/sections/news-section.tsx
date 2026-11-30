@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowRight, ArrowLeft, CalendarDays, Search, BookOpen, Mail } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { MarketingPageHero } from '@/components/home/marketing-page-hero';
 
 type NewsItem = { date: string; title: string; excerpt?: string; category?: string; image?: string };
 const FILTERS = ['all', 'company', 'knowledge', 'market', 'events', 'press'] as const;
@@ -32,15 +33,7 @@ export function NewsSection() {
 
   return (
     <main className="bg-[#f8fafc] text-[#102657]">
-      <section className="relative isolate overflow-hidden bg-[#08284b] text-white">
-        <Image src="/cover/cover.png" alt="" fill preload sizes="100vw" className="object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#05274e]/95 via-[#05274e]/65 to-transparent" />
-        <div className={`relative py-12 lg:py-14 ${shell}`}>
-          <p className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.24em] text-sky-200"><span className="h-px w-7 bg-sky-300/70" />NEWS &amp; UPDATES<span className="h-px w-8 bg-sky-300/40" /></p>
-          <h1 className="mt-3 text-4xl font-bold leading-tight lg:text-[44px]">{p('title')}</h1>
-          <p className="mt-4 max-w-xl whitespace-pre-line text-base leading-relaxed text-blue-50">{p('intro')}</p>
-        </div>
-      </section>
+      <MarketingPageHero pattern="news" eyebrow="NEWS & UPDATES" title={p('title')} description={p('intro')} />
 
       <section aria-label={p('title')} className={`pt-6 pb-10 ${shell}`}>
         <div className="mb-7 flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">

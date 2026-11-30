@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 import { ShieldCheck, FileText, ArrowRight, ChevronRight, CalendarDays, Mail, MapPin } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -9,6 +8,7 @@ import { splitLegalContent } from '@/lib/legal-sections';
 import { CONTACT_INFO } from '@/lib/home-content';
 import { CookieSettingsButton } from '@/components/home/cookie-consent';
 import type { LegalKey } from '@/app/actions/legal';
+import { MarketingPageHero } from '@/components/home/marketing-page-hero';
 
 const shell = 'mx-auto max-w-7xl px-6 lg:px-10';
 
@@ -29,11 +29,7 @@ export async function LegalSection({ kind, locale }: { kind: LegalKey; locale: s
   const title = t(`${kind}.title`);
 
   return <main className="bg-[#f8fafc] text-[#102654]">
-    <section className="relative isolate overflow-hidden bg-[#06274c] text-white">
-      <Image src="/cover/cover.png" alt="" fill preload sizes="100vw" className="object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#05264d]/95 via-[#05264d]/85 to-[#05264d]/30" />
-      <div className={`relative py-12 lg:py-14 ${shell}`}><p className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.23em] text-sky-200"><span className="h-px w-7 bg-sky-300/70" />{kind === 'privacy' ? 'PRIVACY POLICY' : 'TERMS OF SERVICE'}</p><h1 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl lg:text-[44px]">{title}</h1><p className="mt-4 max-w-2xl text-base leading-relaxed text-blue-50">{t(`${kind}.intro`)}</p></div>
-    </section>
+    <MarketingPageHero pattern={kind} eyebrow={kind === 'privacy' ? 'PRIVACY POLICY' : 'TERMS OF SERVICE'} title={title} description={t(`${kind}.intro`)} />
     <nav aria-label={t('breadcrumb')} className="border-b border-blue-100/60 bg-white"><ol className={`flex flex-wrap items-center gap-2 py-4 text-xs text-[#7486a7] ${shell}`}><li><Link href="/" className="hover:text-blue-700">{t('home')}</Link></li><li aria-hidden="true"><ChevronRight size={12} /></li><li aria-current="page">{title}</li></ol></nav>
     <div className={`grid items-start gap-7 py-9 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-9 lg:py-12 ${shell}`}>
       <aside className="space-y-5 lg:sticky lg:top-24">

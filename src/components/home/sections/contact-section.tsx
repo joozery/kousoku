@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowRight, ArrowUpRight, MapPin, Phone, Mail, Clock, Headset, Check, Navigation, MessagesSquare } from 'lucide-react';
 import { QuoteRequestForm } from '@/components/home/quote-request-form';
 import { CONTACT_INFO } from '@/lib/home-content';
+import { MarketingPageHero } from '@/components/home/marketing-page-hero';
 
 const shell = 'mx-auto max-w-7xl px-6 lg:px-10';
 const mapQuery = encodeURIComponent(CONTACT_INFO.address);
@@ -22,15 +23,7 @@ export function ContactSection() {
 
   return (
     <main className="bg-[#f8fafc] text-[#102654]">
-      <section className="relative isolate overflow-hidden bg-[#06274c] text-white">
-        <Image src="/cover/cover.png" alt="" fill preload sizes="100vw" className="object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#05264d]/95 via-[#05264d]/75 to-[#05264d]/10" />
-        <div className={`relative py-12 lg:py-14 ${shell}`}>
-          <p className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.25em] text-sky-200"><span className="h-px w-7 bg-sky-300/70" />CONTACT US</p>
-          <h1 className="mt-3 text-4xl font-bold leading-tight lg:text-[44px]">{t('title')}</h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-blue-50">{t('subtitle')}</p>
-        </div>
-      </section>
+      <MarketingPageHero pattern="contact" eyebrow="CONTACT US" title={t('title')} description={t('subtitle')} />
 
       <section aria-label={p('channels')} className={`py-9 lg:py-10 ${shell}`}>
         <div className="grid gap-5 md:grid-cols-3">{channels.map(({ icon: Icon, ...channel }, index) => <a key={channel.title} href={channel.href} target={index === 2 ? '_blank' : undefined} rel={index === 2 ? 'noopener noreferrer' : undefined} className="group rounded-xl border border-blue-100/70 bg-white p-6 shadow-[0_3px_12px_rgba(15,45,85,0.04)] transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"><div className="flex items-center justify-between"><span className={`grid h-12 w-12 place-items-center rounded-xl ${index === 2 ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-blue-600'}`}><Icon size={24} strokeWidth={1.7} aria-hidden="true" /></span><ArrowUpRight size={19} aria-hidden="true" className="text-blue-300 transition-colors group-hover:text-blue-600" /></div><h2 className="mt-4 text-xs font-semibold text-[#7a8cac]">{channel.title}</h2><p className="mt-1 break-words text-xl font-bold">{channel.value}</p><p className="mt-2 text-sm leading-relaxed text-[#7183a2]">{channel.description}</p><span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-blue-700">{channel.action}<ArrowRight size={14} aria-hidden="true" /></span></a>)}</div>
