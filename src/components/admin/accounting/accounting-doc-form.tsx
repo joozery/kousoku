@@ -287,7 +287,7 @@ function WithholdingFields({ s, set }: { s: WhtState; set: (p: Partial<WhtState>
         </div>
       </Card>
 
-      <Card title="ผู้จ่ายเงิน">
+      <Card title="เงื่อนไขการหักภาษี ณ ที่จ่าย">
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           {PAYER_CONDITIONS.map(c => (
             <label key={c.value} className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">

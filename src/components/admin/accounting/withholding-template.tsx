@@ -67,7 +67,7 @@ export function WithholdingTemplate({ doc, seller, copy }: { doc: AccountingDocR
   const lineByKey = new Map(doc.incomeLines.map(l => [l.key, l]));
   const d = dateParts(doc.issuedAt);
   // ความสูงขั้นต่ำของแถว (เผื่อที่ว่างสำหรับเขียนมือ) ตามสัดส่วนของต้นแบบ
-  const minH: Record<string, string> = { '5': '20mm', '6': '12mm' };
+  const minH: Record<string, string> = { '5': '14mm', '6': '7mm' };
 
   return (
     <div
@@ -156,7 +156,7 @@ export function WithholdingTemplate({ doc, seller, copy }: { doc: AccountingDocR
       {/* ผู้จ่ายเงิน */}
       <section className={`${box} mt-[1.5mm] px-[2mm] py-[1.8mm]`}>
         <div className="flex flex-wrap items-center gap-x-[4mm]">
-          <b>ผู้จ่ายเงิน</b>
+          <b>ผู้มีหน้าที่หักภาษี ณ ที่จ่าย</b>
           {PAYER_CONDITIONS.map(c => (
             <Option key={c.value} on={doc.payerCondition === c.value}>
               ({c.no}) {c.label}
@@ -189,7 +189,7 @@ export function WithholdingTemplate({ doc, seller, copy }: { doc: AccountingDocR
                 <img src={seller.issuerSignatureUrl} alt="" className="h-[9mm] w-auto object-contain" />
               ) : null}
             </div>
-            ลงชื่อ ............................................................... ผู้จ่ายเงิน
+            ลงชื่อ ............................................................... ผู้มีหน้าที่หักภาษี ณ ที่จ่าย
             <div className="mt-[2mm]">
               วันที่ <u>&nbsp;{d ? String(d.d).padStart(2, '0') : '......'}&nbsp;</u> / <u>&nbsp;{d ? String(d.m).padStart(2, '0') : '......'}&nbsp;</u> / <u>&nbsp;{d ? d.y : '......'}&nbsp;</u>
             </div>
