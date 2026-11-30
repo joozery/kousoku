@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ProductsSection } from '@/components/home/sections/products-section';
+import { ProductCatalog } from '@/components/home/product-catalog';
+import { getProducts } from '@/lib/products';
+import { productLabels } from '@/lib/product-labels';
+
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({
   params,
@@ -19,5 +24,12 @@ export default async function ProductsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <ProductsSection />;
+  const rows = await getProducts();
+  const items = rows.map(r => ({ id: r.id, code: r.code ?? '', brand: r.brand, model: r.model, size: r.size ?? '', image: r.image ?? '' }));
+  return (
+    <>
+      <ProductsSection />
+      {items.length > 0 && <div className="bg-[#f8fafc]"><ProductCatalog items={items} labels={productLabels(locale)} /></div>}
+    </>
+  );
 }
